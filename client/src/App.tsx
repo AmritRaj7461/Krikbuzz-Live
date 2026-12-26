@@ -205,12 +205,14 @@ export function App() {
           lastSeq={stream.lastSeq}
         />
 
-        {/* Interactive Over-by-Over Pulse Chart + Full Scorecard trigger */}
-        <MatchPulse
-          snapshot={stream.snapshot}
-          latestBall={stream.balls[stream.balls.length - 1] ?? null}
-          onOpenScorecard={() => setScorecardOpen(true)}
-        />
+        {/* Over-by-Over Pulse: always visible on desktop; only on Live tab on mobile so Predict/Chat/Ask sit right above the fold */}
+        <div className={mobileTab === 'live' ? 'block' : 'hidden lg:block'}>
+          <MatchPulse
+            snapshot={stream.snapshot}
+            latestBall={stream.balls[stream.balls.length - 1] ?? null}
+            onOpenScorecard={() => setScorecardOpen(true)}
+          />
+        </div>
 
         {/* Desktop Broadcast Split-View */}
         <main className="mx-auto mt-4 max-w-6xl px-3 sm:px-5">

@@ -77,8 +77,8 @@ export function MatchPulse({ snapshot, latestBall, onOpenScorecard }: MatchPulse
       aria-label="Match pulse analytics"
     >
       <div
-        className="overflow-hidden rounded-2xl border p-3.5 sm:p-4"
-        style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+        className="overflow-hidden rounded-2xl p-3.5 sm:p-4"
+        style={{ background: 'var(--surface)', boxShadow: 'var(--card-shadow)' }}
       >
         {/* Header Row */}
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

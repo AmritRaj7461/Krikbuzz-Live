@@ -137,6 +137,53 @@ export function ChatStandIllustration({ className = 'h-14 w-14' }: { className?:
 }
 
 /**
+ * Golden trophy + laurel burst illustration for the #1 Leaderboard Champion card.
+ */
+export function ChampionTrophyArt({ className = 'h-11 w-11' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 56" className={className} aria-hidden="true">
+      {/* Subtle sparkles */}
+      <circle cx="10" cy="13" r="2.2" fill="#FFE066" />
+      <circle cx="54" cy="11" r="2.4" fill="#FFE066" />
+      <circle cx="57" cy="27" r="1.5" fill="#FFC928" />
+      {/* Handles */}
+      <path d="M 19 14 C 9 14, 9 28, 20 28" fill="none" stroke="#FFC928" strokeWidth="3.8" strokeLinecap="round" />
+      <path d="M 45 14 C 55 14, 55 28, 44 28" fill="none" stroke="#FFC928" strokeWidth="3.8" strokeLinecap="round" />
+      {/* Cup body */}
+      <path d="M 17 9 H 47 V 23 C 47 32.5, 40 38, 32 38 C 24 38, 17 32.5, 17 23 Z" fill="#FFC928" stroke="#FFE066" strokeWidth="1.2" />
+      {/* Left shine */}
+      <path d="M 22 13 V 22 C 22 27.5, 24.5 31, 27 33" fill="none" stroke="#FFF3BF" strokeWidth="2.4" strokeLinecap="round" opacity="0.85" />
+      {/* Star emblem on cup */}
+      <polygon points="32,16 33.8,20.2 38.4,20.6 34.9,23.6 36,28 32,25.6 28,28 29.1,23.6 25.6,20.6 30.2,20.2" fill="#FFF3BF" />
+      {/* Stem & base */}
+      <rect x="28.5" y="37" width="7" height="7" rx="1.5" fill="#E09F00" />
+      <rect x="21" y="43.5" width="22" height="5" rx="2.5" fill="#FFC928" />
+      <rect x="18" y="48.5" width="28" height="4" rx="2" fill="#B57A00" />
+    </svg>
+  );
+}
+
+/**
+ * Silver (#2) and Bronze (#3) medal emblem SVGs for the interactive podium.
+ */
+export function MedalBadgeArt({ rank }: { rank: 2 | 3 }) {
+  const isSilver = rank === 2;
+  const fill = isSilver ? '#CBD5E1' : '#F4B179';
+  const ring = isSilver ? '#F1F5F9' : '#FBD3A7';
+  const ribbon = isSilver ? '#64748B' : '#9A4D16';
+  return (
+    <svg viewBox="0 0 36 36" className="h-8 w-8" aria-hidden="true">
+      <path d="M12 4 L18 14 L24 4" fill="none" stroke={ribbon} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="18" cy="21" r="10.5" fill={fill} stroke={ring} strokeWidth="1.2" />
+      <circle cx="18" cy="21" r="7.5" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="1.1" />
+      <text x="18" y="25" textAnchor="middle" fontSize="11" fontWeight="800" fontFamily="JetBrains Mono, monospace" fill="#0F172A">
+        {rank}
+      </text>
+    </svg>
+  );
+}
+
+/**
  * Compact editorial spot illustrations for Ball-by-Ball Commentary cards.
  * Gives every key delivery visual punch & instant scannability without clutter.
  */

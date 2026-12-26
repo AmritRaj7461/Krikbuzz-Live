@@ -84,8 +84,8 @@ export function AskPanel({ matchId }: AskPanelProps) {
 
   return (
     <section
-      className="flex min-h-[480px] flex-col overflow-hidden rounded-2xl border"
-      style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+      className="flex min-h-[480px] flex-col overflow-hidden rounded-2xl"
+      style={{ background: 'var(--surface)', boxShadow: 'var(--card-shadow)' }}
       aria-label="Ask the match"
     >
       {/* Header */}
