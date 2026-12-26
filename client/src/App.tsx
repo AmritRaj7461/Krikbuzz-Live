@@ -14,8 +14,11 @@ import { AskPanel } from './components/AskPanel';
 import { AuthModal } from './components/AuthModal';
 import { BallFeed } from './components/BallFeed';
 import { ChatPanel } from './components/ChatPanel';
+import { MatchPulse } from './components/MatchPulse';
 import { PredictPanel } from './components/PredictPanel';
+import { ScorecardModal } from './components/ScorecardModal';
 import { ScoreboardHero } from './components/ScoreboardHero';
+import { SplashScreen } from './components/SplashScreen';
 import { TopBar } from './components/TopBar';
 import { useMatchStream } from './hooks/useMatchStream';
 import { usePushAlerts } from './hooks/usePushAlerts';
@@ -37,6 +40,9 @@ export function App() {
   const [theme, setTheme] = useState<ThemeMode>(getStoredTheme);
   const [user, setUser] = useState<User | null>(getStoredUser);
   const [authOpen, setAuthOpen] = useState(false);
+  const [scorecardOpen, setScorecardOpen] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
+  const [minSplashDone, setMinSplashDone] = useState(false);
   const [mobileTab, setMobileTab] = useState<TabKey>('live');
   const [desktopRailTab, setDesktopRailTab] = useState<'predict' | 'chat' | 'ask' | 'admin'>('predict');
 
@@ -71,6 +77,25 @@ export function App() {
 
   const push = usePushAlerts(MATCH_ID);
   const stream = useMatchStream(MATCH_ID, push.notifyWicket);
+
+  // Brief branded splash screen (~1.25s minimum, waits for initial hydration, skippable anytime)
+  useEffect(() => {
+    const t = window.setTimeout(() => setMinSplashDone(true), 1250);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    if (minSplashDone && !stream.loading) {
+      const t = window.setTimeout(() => setShowSplash(false), 180);
+      return () => window.clearTimeout(t);
+    }
+  }, [minSplashDone, stream.loading]);
+
+  // Keep Manhattan over chart & Full Scorecard fresh on new overs / wickets / modal open
+  useEffect(() => {
+    if (!stream.scoreboard) return;
+    void stream.refreshSnapshot();
+  }, [stream.scoreboard?.legalBalls, stream.scoreboard?.wickets, scorecardOpen]);
 
   const handleAuthSuccess = (token: string, nextUser: User) => {
     setStoredAuth(token, nextUser);
@@ -178,6 +203,12 @@ export function App() {
           loading={stream.loading}
           flash={stream.lastEventFlash}
           lastSeq={stream.lastSeq}
+        />
+
+        {/* Interactive Over-by-Over Pulse Chart + Full Scorecard trigger */}
+        <MatchPulse
+          snapshot={stream.snapshot}
+          onOpenScorecard={() => setScorecardOpen(true)}
         />
 
         {/* Desktop Broadcast Split-View */}
@@ -358,6 +389,18 @@ export function App() {
           open={authOpen}
           onClose={() => setAuthOpen(false)}
           onSuccess={handleAuthSuccess}
+        />
+
+        <ScorecardModal
+          open={scorecardOpen}
+          snapshot={stream.snapshot}
+          onClose={() => setScorecardOpen(false)}
+        />
+
+        <SplashScreen
+          visible={showSplash}
+          ready={!stream.loading}
+          onDismiss={() => setShowSplash(false)}
         />
       </div>
     </MotionConfig>

@@ -162,6 +162,32 @@ export function PredictPanel({
           })}
         </div>
 
+        {/* Live countdown bar showing remaining legal balls in current over before lock */}
+        {scoreboard && overOpen && (
+          <div className="mt-3 space-y-1">
+            <div className="flex items-center justify-between text-[10px] font-medium" style={{ color: 'var(--ink-faint)' }}>
+              <span>Current over progress</span>
+              <span className="font-mono-num">
+                {6 - (scoreboard.legalBalls % 6)} legal ball{6 - (scoreboard.legalBalls % 6) === 1 ? '' : 's'} until Over {targetOver} starts
+              </span>
+            </div>
+            <div className="flex gap-1" aria-hidden="true">
+              {[1, 2, 3, 4, 5, 6].map((slot) => {
+                const filled = slot <= (scoreboard.legalBalls % 6);
+                return (
+                  <div
+                    key={slot}
+                    className="h-1.5 flex-1 rounded-full transition-colors duration-200"
+                    style={{
+                      background: filled ? 'var(--accent)' : 'var(--surface-subtle)',
+                    }}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {!user && (
           <p className="mt-2.5 text-center text-xs" style={{ color: 'var(--ink-muted)' }}>
             <button

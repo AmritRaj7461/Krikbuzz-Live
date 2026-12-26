@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { getBallBadgeStyle } from '../lib/ballBadge';
 import type { MatchInfo, Scoreboard } from '../types';
+import { EventBurst } from './EventBurst';
 
 interface ScoreboardHeroProps {
   match: MatchInfo | null;
@@ -42,6 +43,7 @@ export function ScoreboardHero({ match, scoreboard, loading, flash, lastSeq }: S
         className={`scoreboard-hero relative overflow-hidden rounded-2xl border p-4 transition-shadow duration-300 sm:p-5 ${flashClass}`}
         style={{ borderColor: 'rgba(242, 240, 233, 0.14)', boxShadow: 'var(--shadow)' }}
       >
+        <EventBurst event={flash} />
         {/* Screen-reader live region */}
         <div className="sr-only" aria-live={flash === 'wicket' ? 'assertive' : 'polite'}>
           {sb

@@ -12,6 +12,7 @@ import type {
   InningsSummary,
   LeaderboardEntry,
   MatchInfo,
+  MatchSnapshot,
   Scoreboard,
 } from '../types';
 
@@ -29,6 +30,7 @@ export function useMatchStream(
   onWicketAlert?: (title: string, body: string) => void,
 ) {
   const [match, setMatch] = useState<MatchInfo | null>(null);
+  const [snapshot, setSnapshot] = useState<MatchSnapshot | null>(null);
   const [scoreboard, setScoreboard] = useState<Scoreboard | null>(null);
   const [balls, setBalls] = useState<BallEvent[]>([]);
   const [chat, setChat] = useState<ChatMessage[]>([]);
@@ -78,6 +80,7 @@ export function useMatchStream(
       if (!mountedRef.current) return;
 
       setMatch(data.match);
+      setSnapshot(data.snapshot ?? null);
       setScoreboard(data.snapshot?.scoreboard ?? null);
       setBalls(data.recentBalls);
       const oldest = data.recentBalls[0]?.seq ?? null;
@@ -364,6 +367,17 @@ export function useMatchStream(
     }
   }, [hasMoreBalls, matchId]);
 
+  const refreshSnapshot = useCallback(async () => {
+    try {
+      const data = await api.getMatchState(matchId);
+      if (mountedRef.current && data.snapshot) {
+        setSnapshot(data.snapshot);
+      }
+    } catch {
+      // ignore transient error
+    }
+  }, [matchId]);
+
   const refreshLeaderboard = useCallback(async () => {
     try {
       const res = await api.getLeaderboard(matchId);
@@ -375,6 +389,7 @@ export function useMatchStream(
 
   return {
     match,
+    snapshot,
     scoreboard,
     balls,
     chat,
@@ -393,6 +408,7 @@ export function useMatchStream(
     toast,
     lastSeq: lastSeqRef.current,
     retry: hydrateFromServer,
+    refreshSnapshot,
     loadOlderBalls,
     appendChatMessage,
     refreshLeaderboard,

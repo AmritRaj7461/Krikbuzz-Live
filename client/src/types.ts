@@ -126,6 +126,63 @@ export interface InningsSummary {
   createdAt: string;
 }
 
+export interface FallOfWicket {
+  wicketNumber: number;
+  score: number;
+  overs: string;
+  batter: string;
+  bowler: string;
+  wicketType: string | null;
+  innings: number;
+}
+
+export interface OverSummary {
+  innings: number;
+  over: number;
+  runs: number;
+  wickets: number;
+  legalBalls: number;
+  isComplete: boolean;
+  balls: string[];
+  bowler: string;
+}
+
+export interface InningsBreakdown {
+  innings: number;
+  battingTeam: string;
+  bowlingTeam: string;
+  runs: number;
+  wickets: number;
+  overs: string;
+  legalBalls: number;
+  runRate: number;
+  extras: number;
+  fours: number;
+  sixes: number;
+  dots: number;
+  powerplayRuns: number;
+  middleRuns: number;
+  deathRuns: number;
+  battingCard: BatterLine[];
+  bowlingCard: BowlerLine[];
+  fallOfWickets: FallOfWicket[];
+  overSummaries: OverSummary[];
+}
+
+export interface MatchSnapshot {
+  matchId: string;
+  title: string;
+  cycle: number;
+  status: string;
+  totalOvers: number;
+  scoreboard: Scoreboard;
+  inningsBreakdown: InningsBreakdown[];
+  topScorer: { name: string; runs: number; balls: number; team: string; innings: number } | null;
+  topWicketTaker: { name: string; wickets: number; runs: number; overs: string; team: string; innings: number } | null;
+  totalBoundaries: { fours: number; sixes: number };
+  latestSeq: number;
+}
+
 export interface MatchInfo {
   id: string;
   title: string;

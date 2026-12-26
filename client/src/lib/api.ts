@@ -4,9 +4,9 @@ import type {
   InningsSummary,
   LeaderboardEntry,
   MatchInfo,
+  MatchSnapshot,
   PredictionBucket,
   PredictionRecord,
-  Scoreboard,
   User,
 } from '../types';
 import { getStoredToken } from './storage';
@@ -49,7 +49,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export interface MatchStateResponse {
   match: MatchInfo;
-  snapshot: { scoreboard: Scoreboard } | null;
+  snapshot: MatchSnapshot | null;
   recentBalls: BallEvent[];
   hasMoreBalls?: boolean;
   chat: ChatMessage[];

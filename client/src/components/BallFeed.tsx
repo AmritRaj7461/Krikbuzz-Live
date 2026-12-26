@@ -1,8 +1,11 @@
 import { motion } from 'framer-motion';
-import { ArrowUp, ChevronDown, RefreshCw, Sparkles, Trophy } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { ArrowUp, ChevronDown, ChevronRight, RefreshCw, Sparkles, Trophy } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatTimeShort, getBallBadgeStyle } from '../lib/ballBadge';
 import type { BallEvent, InningsSummary } from '../types';
+
+type FeedFilter = 'all' | 'boundaries' | 'wickets' | 'extras';
+const REACTION_EMOJIS = ['🔥', '👏', '😱'] as const;
 
 interface BallFeedProps {
   balls: BallEvent[];
@@ -44,14 +47,36 @@ export function BallFeed({
   loadOlderError,
   onLoadMore,
 }: BallFeedProps) {
-  const ordered = [...balls].reverse();
+  const ordered = useMemo(() => [...balls].reverse(), [balls]);
+  const [filter, setFilter] = useState<FeedFilter>('all');
+  const [expandedSeq, setExpandedSeq] = useState<number | null>(null);
+  const [reactions, setReactions] = useState<Record<string, number>>({});
+
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const topAnchorRef = useRef<HTMLDivElement | null>(null);
   const [scrolledDown, setScrolledDown] = useState(false);
   const [unseenCount, setUnseenCount] = useState(0);
   const lastTopSeqRef = useRef<number>(ordered[0]?.seq ?? 0);
 
-  // Track whether user scrolled away from the top so we can surface "Jump to latest"
+  const counts = useMemo(() => {
+    let boundaries = 0;
+    let wickets = 0;
+    let extras = 0;
+    for (const b of ordered) {
+      if (b.runs === 4 || b.runs === 6) boundaries += 1;
+      if (b.wicket) wickets += 1;
+      if (!b.isLegal || b.extras > 0) extras += 1;
+    }
+    return { all: ordered.length, boundaries, wickets, extras };
+  }, [ordered]);
+
+  const visibleBalls = useMemo(() => {
+    if (filter === 'boundaries') return ordered.filter((b) => b.runs === 4 || b.runs === 6);
+    if (filter === 'wickets') return ordered.filter((b) => b.wicket);
+    if (filter === 'extras') return ordered.filter((b) => !b.isLegal || b.extras > 0);
+    return ordered;
+  }, [filter, ordered]);
+
   useEffect(() => {
     const onScroll = () => {
       const away = window.scrollY > 420;
@@ -72,11 +97,10 @@ export function BallFeed({
     }
   }, [ordered, scrolledDown]);
 
-  // Lazy-load older balls automatically as user scrolls near the bottom
+  // Lazy-load older balls automatically as user scrolls near bottom (on "All" filter)
   useEffect(() => {
     const el = sentinelRef.current;
-    if (!el || !hasMore || loadingMore) return;
-    // Skip inactive hidden responsive branch (desktop vs mobile)
+    if (!el || !hasMore || loadingMore || filter !== 'all') return;
     if (el.offsetParent === null) return;
 
     const observer = new IntersectionObserver(
@@ -90,7 +114,7 @@ export function BallFeed({
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [hasMore, loadingMore, onLoadMore, ordered.length]);
+  }, [filter, hasMore, loadingMore, onLoadMore, ordered.length]);
 
   const jumpToLatest = () => {
     setUnseenCount(0);
@@ -98,9 +122,22 @@ export function BallFeed({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const bumpReaction = (seq: number, emoji: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const key = `${seq}:${emoji}`;
+    setReactions((prev) => ({ ...prev, [key]: (prev[key] ?? 0) + 1 }));
+  };
+
+  const chips: Array<{ key: FeedFilter; label: string; count: number }> = [
+    { key: 'all', label: 'All', count: counts.all },
+    { key: 'boundaries', label: '4s & 6s', count: counts.boundaries },
+    { key: 'wickets', label: 'Wickets', count: counts.wickets },
+    { key: 'extras', label: 'Extras', count: counts.extras },
+  ];
+
   return (
     <div ref={topAnchorRef} className="space-y-3">
-      {/* Jump to latest pill when new live balls arrive while reading history */}
+      {/* Jump to latest pill */}
       {scrolledDown && unseenCount > 0 && (
         <div className="fixed left-1/2 top-16 z-40 -translate-x-1/2">
           <button
@@ -148,16 +185,49 @@ export function BallFeed({
         </article>
       ))}
 
-      <div className="flex items-center justify-between gap-2 px-0.5">
-        <h2 className="whitespace-nowrap font-display text-xs font-bold uppercase tracking-wider sm:text-sm" style={{ color: 'var(--ink-muted)' }}>
-          Ball-by-Ball
-          <span className="hidden sm:inline"> Commentary</span>
-        </h2>
-        <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px]" style={{ color: 'var(--ink-faint)' }}>
-          <Sparkles className="h-3 w-3" style={{ color: 'var(--accent)' }} />
-          Grounded AI
-          <span className="hidden sm:inline"> · never blocks feed</span>
-        </span>
+      {/* Header + Interactive Filter Chips */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <h2 className="whitespace-nowrap font-display text-xs font-bold uppercase tracking-wider sm:text-sm" style={{ color: 'var(--ink-muted)' }}>
+            Ball-by-Ball
+            <span className="hidden sm:inline"> Commentary</span>
+          </h2>
+          <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px]" style={{ color: 'var(--ink-faint)' }}>
+            <Sparkles className="h-3 w-3" style={{ color: 'var(--accent)' }} />
+            Tap any ball for details
+          </span>
+        </div>
+
+        <div className="thin-scroll flex items-center gap-1.5 overflow-x-auto pb-0.5" role="group" aria-label="Filter deliveries">
+          {chips.map((c) => {
+            const active = filter === c.key;
+            return (
+              <button
+                key={c.key}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setFilter(c.key)}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition hover:opacity-90"
+                style={{
+                  background: active ? 'var(--accent)' : 'var(--surface)',
+                  color: active ? 'var(--accent-ink)' : 'var(--ink-muted)',
+                  borderColor: active ? 'var(--accent)' : 'var(--border)',
+                }}
+              >
+                {c.label}
+                <span
+                  className="rounded-full px-1.5 py-0.5 font-mono-num text-[10px] font-bold leading-none"
+                  style={{
+                    background: active ? 'rgba(0,0,0,0.16)' : 'var(--surface-subtle)',
+                    color: active ? 'var(--accent-ink)' : 'var(--ink-faint)',
+                  }}
+                >
+                  {c.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {loading && ordered.length === 0 ? (
@@ -166,37 +236,45 @@ export function BallFeed({
             <BallSkeletonCard key={i} />
           ))}
         </div>
-      ) : ordered.length === 0 ? (
+      ) : visibleBalls.length === 0 ? (
         <div
           className="rounded-xl border border-dashed p-6 text-center text-sm"
           style={{ borderColor: 'var(--border-strong)', color: 'var(--ink-muted)' }}
         >
-          No deliveries yet — the match simulator bowls every few seconds.
+          {filter === 'all'
+            ? 'No deliveries yet — the match simulator bowls every few seconds.'
+            : `No ${filter} in the loaded overs yet. Load older balls or switch back to All.`}
         </div>
       ) : (
         <>
           <ol className="space-y-2" aria-label="Ball by ball feed">
-            {ordered.map((b, idx) => {
+            {visibleBalls.map((b, idx) => {
               const st = getBallBadgeStyle(b.label);
               const overStamp = `${b.over - 1}.${b.ballInOver}`;
+              const isExpanded = expandedSeq === b.seq;
+              const phase = b.over <= 6 ? 'Powerplay' : b.over <= 15 ? 'Middle' : 'Death';
+
               return (
                 <motion.li
                   key={b.seq}
-                  initial={idx === 0 ? { y: -8, opacity: 0 } : false}
+                  initial={idx === 0 && filter === 'all' ? { y: -8, opacity: 0 } : false}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ duration: 0.18 }}
-                  className="rounded-xl border p-3 transition-colors"
+                  onClick={() => setExpandedSeq((prev) => (prev === b.seq ? null : b.seq))}
+                  className="cursor-pointer rounded-xl border p-3 transition-all hover:brightness-[1.03]"
                   style={{
                     background: b.wicket
                       ? 'var(--wicket-soft)'
                       : b.runs === 6
                         ? 'var(--accent-soft)'
                         : 'var(--surface)',
-                    borderColor: b.wicket
-                      ? 'rgba(229, 72, 77, 0.45)'
-                      : b.runs === 6
-                        ? 'var(--accent-border)'
-                        : 'var(--border)',
+                    borderColor: isExpanded
+                      ? 'var(--accent-border)'
+                      : b.wicket
+                        ? 'rgba(229, 72, 77, 0.45)'
+                        : b.runs === 6
+                          ? 'var(--accent-border)'
+                          : 'var(--border)',
                   }}
                 >
                   <div className="flex items-start gap-3">
@@ -219,8 +297,12 @@ export function BallFeed({
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
-                        <span className="font-semibold" style={{ color: 'var(--ink)' }}>
+                        <span className="inline-flex items-center gap-1 font-semibold" style={{ color: 'var(--ink)' }}>
                           {b.bowler} to {b.batter}
+                          <ChevronRight
+                            className={`h-3 w-3 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
+                            style={{ color: 'var(--ink-faint)' }}
+                          />
                         </span>
                         <span className="font-mono-num text-[10px]" style={{ color: 'var(--ink-faint)' }}>
                           #{b.seq} · {formatTimeShort(b.ts)}
@@ -235,6 +317,70 @@ export function BallFeed({
                         <div className="mt-2 space-y-1.5" aria-label="Generating commentary">
                           <div className="skeleton h-3 w-4/5" />
                         </div>
+                      )}
+
+                      {/* Quick interactive fan reactions */}
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-1">
+                          {REACTION_EMOJIS.map((emoji) => {
+                            const count = reactions[`${b.seq}:${emoji}`] ?? 0;
+                            return (
+                              <motion.button
+                                key={emoji}
+                                type="button"
+                                whileTap={{ scale: 0.85 }}
+                                onClick={(e) => bumpReaction(b.seq, emoji, e)}
+                                aria-label={`React with ${emoji} to ball ${overStamp}`}
+                                className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition hover:brightness-110"
+                                style={{
+                                  background: count > 0 ? 'var(--accent-soft)' : 'var(--surface-subtle)',
+                                  borderColor: count > 0 ? 'var(--accent-border)' : 'var(--border)',
+                                  color: count > 0 ? 'var(--accent)' : 'var(--ink-muted)',
+                                }}
+                              >
+                                <span>{emoji}</span>
+                                {count > 0 && <span className="font-mono-num text-[10px] font-bold">{count}</span>}
+                              </motion.button>
+                            );
+                          })}
+                        </div>
+                        <span className="font-mono-num text-[10px]" style={{ color: 'var(--ink-faint)' }}>
+                          {b.scoreboard.runs}/{b.scoreboard.wickets} ({b.scoreboard.overs})
+                        </span>
+                      </div>
+
+                      {/* Expandable Ball Detail Strip */}
+                      {isExpanded && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          transition={{ duration: 0.16 }}
+                          className="mt-2.5 grid grid-cols-2 gap-2 border-t pt-2.5 text-[11px] sm:grid-cols-4"
+                          style={{ borderColor: 'var(--border)', color: 'var(--ink-muted)' }}
+                        >
+                          <div>
+                            <div className="text-[9px] uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>Phase</div>
+                            <div className="font-semibold" style={{ color: 'var(--ink)' }}>{phase}</div>
+                          </div>
+                          <div>
+                            <div className="text-[9px] uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>Runs (bat + ext)</div>
+                            <div className="font-mono-num font-semibold" style={{ color: 'var(--ink)' }}>
+                              {b.runs} + {b.extras} = {b.totalRuns}
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-[9px] uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>Run Rate</div>
+                            <div className="font-mono-num font-semibold" style={{ color: 'var(--accent)' }}>
+                              {b.scoreboard.runRate.toFixed(2)}
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-[9px] uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>Type</div>
+                            <div className="font-semibold" style={{ color: 'var(--ink)' }}>
+                              {b.wicket ? (b.wicketType ?? 'Wicket') : b.extraType ? b.extraType : b.isLegal ? 'Legal ball' : 'Extra'}
+                            </div>
+                          </div>
+                        </motion.div>
                       )}
                     </div>
                   </div>
@@ -290,7 +436,7 @@ export function BallFeed({
               )
             ) : (
               <p className="text-[11px]" style={{ color: 'var(--ink-faint)' }}>
-                Showing {ordered.length} ball{ordered.length === 1 ? '' : 's'} · Start of match reached
+                Showing {visibleBalls.length} ball{visibleBalls.length === 1 ? '' : 's'} · Start of match reached
               </p>
             )}
           </div>
