@@ -102,11 +102,11 @@ export function AskPanel({ matchId }: AskPanelProps) {
           </span>
           <div className="min-w-0">
             <h2 className="truncate font-display text-base font-extrabold uppercase tracking-wide" style={{ color: 'var(--ink)' }}>
-              Ask the Match
+              Match AI
             </h2>
             <p className="flex items-center gap-1 truncate text-[10px] font-medium" style={{ color: 'var(--ink-faint)' }}>
               <ShieldCheck className="h-3 w-3 shrink-0" style={{ color: 'var(--accent)' }} />
-              <span className="truncate">Numeric-verified · no invented stats</span>
+              <span className="truncate">Instant answers from live ball data</span>
             </p>
           </div>
         </div>
@@ -221,9 +221,9 @@ export function AskPanel({ matchId }: AskPanelProps) {
               }}
             >
               <BatBallIllustration className="h-14 w-14" />
-              <span className="font-bold" style={{ color: 'var(--ink)' }}>Ask anything about the live match</span>
+              <span className="font-bold" style={{ color: 'var(--ink)' }}>Got a question about this match?</span>
               <span>
-                Tap a quick chip, type a question, or hit the mic to ask by voice. Outside trivia (weather, past World Cups) is honestly refused.
+                Tap a stat chip, type below, or ask by voice — every answer comes straight from the live scorecard.
               </span>
             </div>
           )}
