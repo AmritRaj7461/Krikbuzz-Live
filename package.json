@@ -1,0 +1,18 @@
+{
+  "name": "krikbuzz-live",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Real-time mobile-first cricket match centre with gap-free WS replay, grounded AI commentary & Q&A, predictions, and moderated chat.",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "build:server": "npm --prefix server run build",
+    "build:client": "npm --prefix client run build",
+    "start": "npm --prefix server run start",
+    "test": "npm --prefix server run test",
+    "test:unit": "npm --prefix server run test:unit",
+    "test:contract": "npm --prefix server run test:contract",
+    "test:load": "npm --prefix server run test:load"
+  }
+}
