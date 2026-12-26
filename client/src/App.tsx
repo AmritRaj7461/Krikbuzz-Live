@@ -34,7 +34,7 @@ import {
 import type { TabKey, ThemeMode, User } from './types';
 
 const MATCH_ID = 'demo';
-const THEME_ORDER: ThemeMode[] = ['turf', 'india', 'test'];
+const THEME_ORDER: ThemeMode[] = ['midnight', 'india', 'pitch'];
 
 export function App() {
   const [theme, setTheme] = useState<ThemeMode>(getStoredTheme);
@@ -66,7 +66,7 @@ export function App() {
     if (meta) {
       meta.setAttribute(
         'content',
-        theme === 'india' ? '#EEF3F0' : theme === 'test' ? '#121814' : '#071E16',
+        theme === 'india' ? '#EFF2F0' : theme === 'pitch' ? '#072235' : '#14161A',
       );
     }
   }, [theme]);

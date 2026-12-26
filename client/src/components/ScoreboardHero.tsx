@@ -54,8 +54,7 @@ export function ScoreboardHero({ match, scoreboard, loading, flash, lastSeq }: S
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
-            background:
-              'linear-gradient(95deg, rgba(6, 28, 20, 0.92) 0%, rgba(7, 34, 24, 0.72) 55%, rgba(7, 30, 22, 0.42) 100%)',
+            background: 'var(--hero-scrim)',
           }}
         />
         <EventBurst event={flash} />

@@ -118,3 +118,93 @@ export function StumpsIllustration({ className = 'h-12 w-12' }: { className?: st
     </svg>
   );
 }
+
+/**
+ * Compact editorial spot illustrations for Ball-by-Ball Commentary cards.
+ * Gives every key delivery visual punch & instant scannability without clutter.
+ */
+export function BallEventSpotArt({
+  kind,
+}: {
+  kind: 'wicket' | 'six' | 'four' | 'extra' | 'run' | 'dot';
+}) {
+  if (kind === 'wicket') {
+    return (
+      <svg viewBox="0 0 56 44" className="h-10 w-12 shrink-0" aria-hidden="true">
+        <ellipse cx="28" cy="39" rx="18" ry="3.5" fill="var(--wicket-soft)" />
+        {/* Leaning shattered stumps */}
+        <rect x="17" y="14" width="4" height="25" rx="1.5" fill="#E6CFAF" transform="rotate(-12 19 39)" />
+        <rect x="26" y="13" width="4" height="26" rx="1.5" fill="#F2DEC1" />
+        <rect x="35" y="14" width="4" height="25" rx="1.5" fill="#D8BC95" transform="rotate(14 37 39)" />
+        {/* Flying bails */}
+        <rect x="12" y="6" width="10" height="3" rx="1.4" fill="var(--wicket)" transform="rotate(-28 17 7.5)" />
+        <rect x="34" y="5" width="10" height="3" rx="1.4" fill="var(--wicket)" transform="rotate(32 39 6.5)" />
+        {/* Impact red ball */}
+        <circle cx="44" cy="24" r="6" fill="var(--wicket)" />
+        <path d="M40 20 C43 23, 43 25, 40 28" fill="none" stroke="#FFFFFF" strokeWidth="1" strokeDasharray="1.8 1.5" />
+      </svg>
+    );
+  }
+
+  if (kind === 'six') {
+    return (
+      <svg viewBox="0 0 56 44" className="h-10 w-12 shrink-0" aria-hidden="true">
+        {/* Boundary fence arc */}
+        <path d="M 4 38 Q 28 30 52 38" fill="none" stroke="var(--accent)" strokeWidth="2" opacity="0.55" strokeDasharray="3 3" />
+        {/* High soaring trajectory */}
+        <path d="M 8 34 Q 24 2 45 14" fill="none" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round" />
+        {/* Stars/sparkles */}
+        <circle cx="28" cy="8" r="1.6" fill="var(--accent)" />
+        <circle cx="38" cy="6" r="1.2" fill="var(--accent)" opacity="0.7" />
+        {/* Ball clearing rope */}
+        <circle cx="46" cy="15" r="6" fill="var(--accent)" />
+        <circle cx="46" cy="15" r="9.5" fill="none" stroke="var(--accent)" strokeWidth="1.2" opacity="0.4" />
+      </svg>
+    );
+  }
+
+  if (kind === 'four') {
+    return (
+      <svg viewBox="0 0 56 44" className="h-10 w-12 shrink-0" aria-hidden="true">
+        {/* Boundary rope & flag */}
+        <line x1="42" y1="8" x2="42" y2="39" stroke="var(--four)" strokeWidth="2" strokeLinecap="round" />
+        <polygon points="42,9 53,13 42,17" fill="var(--four)" />
+        {/* Speed lines */}
+        <line x1="6" y1="24" x2="28" y2="24" stroke="var(--four)" strokeWidth="2" strokeLinecap="round" opacity="0.55" />
+        <line x1="12" y1="30" x2="31" y2="30" stroke="var(--four)" strokeWidth="1.6" strokeLinecap="round" opacity="0.4" />
+        <circle cx="35" cy="27" r="5.5" fill="var(--four)" />
+      </svg>
+    );
+  }
+
+  if (kind === 'extra') {
+    return (
+      <svg viewBox="0 0 56 44" className="h-10 w-12 shrink-0" aria-hidden="true">
+        {/* Wide line crease */}
+        <line x1="10" y1="35" x2="46" y2="35" stroke="var(--extra)" strokeWidth="1.8" strokeDasharray="3 2.5" opacity="0.7" />
+        {/* Arms stretched / wide arc */}
+        <path d="M 10 22 L 46 22" stroke="var(--extra)" strokeWidth="2.4" strokeLinecap="round" />
+        <circle cx="28" cy="14" r="4" fill="var(--extra)" />
+        <circle cx="10" cy="22" r="2.8" fill="var(--extra)" />
+        <circle cx="46" cy="22" r="2.8" fill="var(--extra)" />
+      </svg>
+    );
+  }
+
+  if (kind === 'run') {
+    return (
+      <svg viewBox="0 0 48 36" className="h-8 w-10 shrink-0 opacity-80" aria-hidden="true">
+        <path d="M 6 26 Q 22 10 38 18" fill="none" stroke="var(--ink-faint)" strokeWidth="1.8" strokeDasharray="3 2.5" strokeLinecap="round" />
+        <circle cx="39" cy="18" r="4" fill="var(--ink-muted)" />
+        <circle cx="8" cy="26" r="2" fill="var(--accent)" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 44 36" className="h-7 w-9 shrink-0 opacity-60" aria-hidden="true">
+      <ellipse cx="22" cy="26" rx="14" ry="3" fill="var(--border)" />
+      <circle cx="22" cy="18" r="4.5" fill="var(--ink-faint)" />
+    </svg>
+  );
+}

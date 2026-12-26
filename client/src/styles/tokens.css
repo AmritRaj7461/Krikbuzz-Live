@@ -1,93 +1,102 @@
 @import "tailwindcss";
 
 /*
-  Krikbuzz Live — Authentic Cricket Design Tokens
-  3 Cricket-First Themes:
-    - turf  (default): Floodlit Night Outfield (#071E16 lush green, #F7F6F0 chalk, #C8F135 lime-gold, #E63946 cherry ball red)
-    - india:           Classic Daylight Cricket (#F3F5F2 pavilion cream, #0E7A4D Cricbuzz turf green, #004C97 India blue hero, #FF9933 saffron accent)
-    - test:            Lord's Heritage Night (#121814 pavilion slate-green, #F0B429 championship gold, #E03A3E Test cherry red)
+  Krikbuzz Live — True 60-30-10 Design System (from user reference palettes)
+    - midnight (default, Ref #3): 60% Deep Graphite #14161A · 30% Soft Cloud White #F4F5F2 · 10% Sunshine Yellow #FFC928
+    - india    (Daylight Pitch):  60% Soft Cloud #F2F4F2 · 30% Deep Ink Navy #0B1623 · 10% Turf Emerald #0E7A4D
+    - pitch    (Ref #8):          60% Deep Midnight Teal #0B3048 · 30% Soft Pearl #F2F0E9 · 10% Neon Lime #B9F12F
 */
 
 :root,
-[data-theme="turf"] {
-  --bg: #071E16;
-  --bg-hero: #0B3626;
-  --surface: #0E2F23;
-  --surface-elevated: #144030;
-  --surface-subtle: rgba(247, 246, 240, 0.08);
-  --border: rgba(247, 246, 240, 0.16);
-  --border-strong: rgba(247, 246, 240, 0.3);
-  --ink: #F7F6F0;
-  --ink-muted: #D4E6DF;
-  --ink-faint: #A8C7BC;
-  --accent: #C8F135;
-  --accent-ink: #072217;
-  --accent-soft: rgba(200, 241, 53, 0.16);
-  --accent-border: rgba(200, 241, 53, 0.52);
-  --wicket: #E63946;
+[data-theme="midnight"] {
+  --bg: #14161A;
+  --bg-hero: #1C1D20;
+  --surface: #1E2127;
+  --surface-elevated: #272B33;
+  --surface-subtle: rgba(244, 245, 242, 0.075);
+  --border: rgba(244, 245, 242, 0.14);
+  --border-strong: rgba(244, 245, 242, 0.28);
+  --ink: #F4F5F2;
+  --ink-muted: #DCE0DC;
+  --ink-faint: #B6BCB7;
+  --accent: #FFC928;
+  --accent-ink: #181A1E;
+  --accent-soft: rgba(255, 201, 40, 0.15);
+  --accent-border: rgba(255, 201, 40, 0.5);
+  --wicket: #FF4D5A;
   --wicket-ink: #FFFFFF;
-  --wicket-soft: rgba(230, 57, 70, 0.18);
+  --wicket-soft: rgba(255, 77, 90, 0.17);
   --four: #22C55E;
-  --four-ink: #042214;
-  --extra: #F59E0B;
-  --extra-ink: #241600;
-  --dot: rgba(247, 246, 240, 0.18);
-  --shadow: 0 14px 36px rgba(1, 12, 8, 0.5);
-  --hero-accent: #C8F135;
+  --four-ink: #042012;
+  --extra: #FB923C;
+  --extra-ink: #241102;
+  --dot: rgba(244, 245, 242, 0.18);
+  --bar-quiet-top: #7A8596;
+  --bar-quiet-bot: #47505E;
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --hero-accent: #FFC928;
+  --hero-scrim: linear-gradient(96deg, rgba(20, 22, 26, 0.94) 0%, rgba(28, 29, 32, 0.78) 54%, rgba(20, 22, 26, 0.46) 100%);
 }
 
 [data-theme="india"] {
-  --bg: #EEF3F0;
-  --bg-hero: #0A3D62;
+  --bg: #EFF2F0;
+  --bg-hero: #0C2340;
   --surface: #FFFFFF;
-  --surface-elevated: #F5F8F6;
-  --surface-subtle: rgba(10, 61, 98, 0.055);
-  --border: rgba(12, 33, 25, 0.14);
-  --border-strong: rgba(12, 33, 25, 0.28);
-  --ink: #0C2119;
-  --ink-muted: #2C4A3E;
-  --ink-faint: #4E6B60;
+  --surface-elevated: #F4F6F8;
+  --surface-subtle: rgba(12, 35, 64, 0.06);
+  --border: rgba(11, 22, 35, 0.15);
+  --border-strong: rgba(11, 22, 35, 0.3);
+  /* Crisp, dark, high-contrast inks — zero washed-out grey */
+  --ink: #0B1623;
+  --ink-muted: #1E3247;
+  --ink-faint: #334C66;
   --accent: #0E7A4D;
   --accent-ink: #FFFFFF;
-  --accent-soft: rgba(14, 122, 77, 0.1);
-  --accent-border: rgba(14, 122, 77, 0.42);
+  --accent-soft: rgba(14, 122, 77, 0.11);
+  --accent-border: rgba(14, 122, 77, 0.45);
   --wicket: #C81E2B;
   --wicket-ink: #FFFFFF;
   --wicket-soft: rgba(200, 30, 43, 0.1);
   --four: #0F8A5F;
   --four-ink: #FFFFFF;
-  --extra: #D97706;
+  --extra: #C25E00;
   --extra-ink: #FFFFFF;
-  --dot: rgba(12, 33, 25, 0.12);
-  --shadow: 0 8px 24px rgba(10, 42, 30, 0.09);
-  --hero-accent: #FF9F1C;
+  --dot: rgba(11, 22, 35, 0.14);
+  --bar-quiet-top: #4A6078;
+  --bar-quiet-bot: #273A4F;
+  --shadow: 0 8px 24px rgba(11, 22, 35, 0.1);
+  --hero-accent: #FFC928;
+  --hero-scrim: linear-gradient(96deg, rgba(12, 35, 64, 0.94) 0%, rgba(12, 35, 64, 0.78) 56%, rgba(14, 90, 62, 0.5) 100%);
 }
 
-[data-theme="test"] {
-  --bg: #121814;
-  --bg-hero: #1A2B22;
-  --surface: #1A231E;
-  --surface-elevated: #233029;
-  --surface-subtle: rgba(244, 239, 224, 0.075);
-  --border: rgba(244, 239, 224, 0.15);
-  --border-strong: rgba(244, 239, 224, 0.28);
-  --ink: #F4EFE0;
-  --ink-muted: #D8D4C7;
-  --ink-faint: #B0AC9E;
-  --accent: #F0B429;
-  --accent-ink: #171D19;
-  --accent-soft: rgba(240, 180, 41, 0.16);
-  --accent-border: rgba(240, 180, 41, 0.52);
-  --wicket: #E03A3E;
+[data-theme="pitch"] {
+  --bg: #072235;
+  --bg-hero: #0B3048;
+  --surface: #0F3954;
+  --surface-elevated: #154666;
+  --surface-subtle: rgba(242, 240, 233, 0.08);
+  --border: rgba(242, 240, 233, 0.16);
+  --border-strong: rgba(242, 240, 233, 0.3);
+  --ink: #F5F4EE;
+  --ink-muted: #DCE7EF;
+  --ink-faint: #BACBDA;
+  --accent: #B9F12F;
+  --accent-ink: #072235;
+  --accent-soft: rgba(185, 241, 47, 0.16);
+  --accent-border: rgba(185, 241, 47, 0.52);
+  --wicket: #FF5A5F;
   --wicket-ink: #FFFFFF;
-  --wicket-soft: rgba(224, 58, 62, 0.18);
-  --four: #2EB872;
-  --four-ink: #052214;
-  --extra: #F59E0B;
-  --extra-ink: #241600;
-  --dot: rgba(244, 239, 224, 0.18);
-  --shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
-  --hero-accent: #F0B429;
+  --wicket-soft: rgba(255, 90, 95, 0.18);
+  --four: #2ECC71;
+  --four-ink: #042214;
+  --extra: #FFB340;
+  --extra-ink: #241500;
+  --dot: rgba(242, 240, 233, 0.2);
+  --bar-quiet-top: #7AA0B8;
+  --bar-quiet-bot: #3A5F78;
+  --shadow: 0 14px 36px rgba(1, 10, 18, 0.48);
+  --hero-accent: #B9F12F;
+  --hero-scrim: linear-gradient(96deg, rgba(7, 34, 53, 0.94) 0%, rgba(11, 48, 72, 0.78) 54%, rgba(7, 34, 53, 0.46) 100%);
 }
 
 * {
@@ -115,39 +124,17 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Mowed outfield stadium turf pattern + editorial image overlay on hero scoreboard */
 .scoreboard-hero {
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.025) 0px,
-      rgba(255, 255, 255, 0.025) 28px,
-      transparent 28px,
-      transparent 56px
-    ),
-    radial-gradient(120% 90% at 92% -10%, rgba(200, 241, 53, 0.16), transparent 55%),
-    var(--bg-hero);
-  color: #F7F6F0;
-}
-
-[data-theme="india"] .scoreboard-hero {
-  background:
-    linear-gradient(115deg, rgba(10, 61, 98, 0.96) 0%, rgba(0, 76, 151, 0.88) 65%, rgba(14, 122, 77, 0.85) 100%),
-    var(--bg-hero);
-}
-
-[data-theme="test"] .scoreboard-hero {
-  background:
-    radial-gradient(115% 85% at 92% -10%, rgba(240, 180, 41, 0.16), transparent 55%),
-    var(--bg-hero);
+  background: var(--bg-hero);
+  color: #F4F5F2;
 }
 
 .scoreboard-flash-wicket {
-  box-shadow: inset 0 0 0 2px var(--wicket), 0 0 0 3px rgba(230, 57, 70, 0.28);
+  box-shadow: inset 0 0 0 2px var(--wicket), 0 0 0 3px rgba(255, 77, 90, 0.28);
 }
 
 .scoreboard-flash-six {
-  box-shadow: inset 0 0 0 2px var(--hero-accent), 0 0 0 3px rgba(200, 241, 53, 0.24);
+  box-shadow: inset 0 0 0 2px var(--hero-accent), 0 0 0 3px rgba(255, 201, 40, 0.24);
 }
 
 .scoreboard-flash-four {

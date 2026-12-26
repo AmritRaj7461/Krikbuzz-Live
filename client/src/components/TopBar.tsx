@@ -17,9 +17,9 @@ interface TopBarProps {
 }
 
 const THEME_LABEL: Record<ThemeMode, string> = {
-  turf: 'Turf',
+  midnight: 'Graphite',
   india: 'India Day',
-  test: 'Heritage',
+  pitch: 'Teal Lime',
 };
 
 export function TopBar({

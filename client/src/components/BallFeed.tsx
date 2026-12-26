@@ -3,6 +3,7 @@ import { ArrowUp, ChevronDown, ChevronRight, RefreshCw, Sparkles, Trophy } from 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatTimeShort, getBallBadgeStyle } from '../lib/ballBadge';
 import type { BallEvent, InningsSummary } from '../types';
+import { BallEventSpotArt } from './CricketArt';
 
 type FeedFilter = 'all' | 'boundaries' | 'wickets' | 'extras';
 const REACTION_EMOJIS = ['🔥', '👏', '😱'] as const;
@@ -348,9 +349,26 @@ export function BallFeed({
                       </div>
 
                       {b.commentary ? (
-                        <p className="mt-1 text-[13px] leading-relaxed" style={{ color: 'var(--ink-muted)' }}>
-                          {b.commentary}
-                        </p>
+                        <div className="mt-1 flex items-center justify-between gap-2.5">
+                          <p className="min-w-0 flex-1 text-[13px] leading-relaxed" style={{ color: 'var(--ink-muted)' }}>
+                            {b.commentary}
+                          </p>
+                          <BallEventSpotArt
+                            kind={
+                              b.wicket
+                                ? 'wicket'
+                                : b.runs === 6
+                                  ? 'six'
+                                  : b.runs === 4
+                                    ? 'four'
+                                    : !b.isLegal || b.extras > 0
+                                      ? 'extra'
+                                      : b.runs > 0
+                                        ? 'run'
+                                        : 'dot'
+                            }
+                          />
+                        </div>
                       ) : (
                         <div className="mt-2 space-y-1.5" aria-label="Generating commentary">
                           <div className="skeleton h-3 w-4/5" />
