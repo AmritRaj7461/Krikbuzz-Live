@@ -129,12 +129,13 @@ export function App() {
   ];
 
   const isMobileChat = mobileTab === 'chat';
+  const isMobileLocked = isMobileChat || mobileTab === 'ask';
 
   return (
     <MotionConfig reducedMotion="user">
       <div
         className={
-          isMobileChat
+          isMobileLocked
             ? 'flex h-[100dvh] flex-col overflow-hidden pb-[74px] lg:block lg:h-auto lg:min-h-screen lg:overflow-visible lg:pb-8'
             : 'min-h-screen pb-20 lg:pb-8'
         }
@@ -225,7 +226,7 @@ export function App() {
         {/* Desktop Broadcast Split-View */}
         <main
           className={`mx-auto mt-3 w-full max-w-6xl px-3 sm:px-5 lg:mt-4 ${
-            isMobileChat ? 'flex min-h-0 flex-1 flex-col lg:block' : ''
+            isMobileLocked ? 'flex min-h-0 flex-1 flex-col lg:block' : ''
           }`}
         >
           <div className="hidden gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
@@ -299,7 +300,7 @@ export function App() {
           </div>
 
           {/* Mobile Single-Column Tabbed View */}
-          <div className={`lg:hidden ${isMobileChat ? 'flex min-h-0 flex-1 flex-col pb-2.5' : ''}`}>
+          <div className={`lg:hidden ${isMobileLocked ? 'flex min-h-0 flex-1 flex-col pb-2.5' : ''}`}>
             {mobileTab === 'live' && (
               <BallFeed
                 balls={stream.balls}

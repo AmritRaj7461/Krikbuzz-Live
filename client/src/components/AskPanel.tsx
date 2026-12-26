@@ -84,7 +84,7 @@ export function AskPanel({ matchId }: AskPanelProps) {
 
   return (
     <section
-      className="flex min-h-[480px] flex-col overflow-hidden rounded-2xl"
+      className="flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-2xl lg:h-auto lg:min-h-[480px] lg:flex-none"
       style={{ background: 'var(--surface)', boxShadow: 'var(--card-shadow)' }}
       aria-label="Ask the match"
     >
@@ -120,20 +120,20 @@ export function AskPanel({ matchId }: AskPanelProps) {
       </div>
 
       <div
-        className="relative flex flex-1 flex-col overflow-hidden p-3.5"
+        className="relative flex min-h-0 flex-1 flex-col overflow-hidden p-3"
         style={{ background: 'var(--surface-subtle)' }}
       >
         <AskAnalyticsWallpaper />
-        <div className="relative z-[1] flex flex-1 flex-col">
-        {/* Icon-backed suggestion grid */}
-        <div className="mb-3 flex flex-wrap gap-1.5">
+        <div className="relative z-[1] flex min-h-0 flex-1 flex-col">
+        {/* Icon-backed suggestion grid — single compact scrollable row on mobile, wrap on desktop */}
+        <div className="thin-scroll mb-2.5 flex shrink-0 flex-nowrap gap-1.5 overflow-x-auto pb-0.5 lg:flex-wrap lg:overflow-visible">
           {SUGGESTIONS.map((s) => (
             <button
               key={s.query}
               type="button"
               disabled={loading}
               onClick={() => void ask(s.query)}
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition hover:brightness-110 disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition hover:brightness-110 disabled:opacity-50"
               style={{
                 background: 'var(--surface-elevated)',
                 color: 'var(--ink)',
@@ -151,7 +151,7 @@ export function AskPanel({ matchId }: AskPanelProps) {
             e.preventDefault();
             void ask(question);
           }}
-          className="flex items-center gap-2"
+          className="flex shrink-0 items-center gap-2"
         >
           <input
             type="text"
@@ -201,8 +201,8 @@ export function AskPanel({ matchId }: AskPanelProps) {
           </p>
         )}
 
-        {/* Answer Stream */}
-        <div className="thin-scroll mt-3.5 flex-1 space-y-2.5 overflow-y-auto">
+        {/* Answer Stream (isolated inner scroll — never scrolls the page!) */}
+        <div className="thin-scroll mt-3 min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain">
           {loading && (
             <div className="rounded-2xl border-l-4 p-3.5" style={{ background: 'var(--surface-elevated)', borderLeftColor: 'var(--accent)' }}>
               <div className="skeleton mb-2 h-3 w-36" />
@@ -213,14 +213,14 @@ export function AskPanel({ matchId }: AskPanelProps) {
 
           {history.length === 0 && !loading && (
             <div
-              className="flex flex-col items-center gap-2 rounded-2xl p-5 text-center text-xs backdrop-blur-[2px]"
+              className="flex flex-col items-center gap-1.5 rounded-2xl p-4 text-center text-xs backdrop-blur-[2px]"
               style={{
                 background: 'color-mix(in srgb, var(--surface) 84%, transparent)',
                 color: 'var(--ink-muted)',
                 boxShadow: '0 2px 10px rgba(0,0,0,0.08)',
               }}
             >
-              <BatBallIllustration className="h-14 w-14" />
+              <BatBallIllustration className="h-12 w-12" />
               <span className="font-bold" style={{ color: 'var(--ink)' }}>Got a question about this match?</span>
               <span>
                 Tap a stat chip, type below, or ask by voice — every answer comes straight from the live scorecard.
