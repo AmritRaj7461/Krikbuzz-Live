@@ -89,12 +89,11 @@ export function ScoreboardHero({ match, scoreboard, loading, flash, lastSeq }: S
             )}
             <span
               className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-[#E5ECF2]"
-              title={`Gap-free stream cursor: synced up to ball #${lastSeq}`}
-              aria-label={`Synced through ball ${lastSeq}`}
+              title={`Gap-free stream cursor: synced up to ball sequence #${lastSeq}`}
+              aria-label={`Sequence number ${lastSeq}, synced`}
             >
               <CheckCircle2 className="h-2.5 w-2.5 shrink-0 text-[#34D399]" />
-              <span className="hidden sm:inline">Synced</span>
-              <span>#{lastSeq}</span>
+              <span>Seq #{lastSeq}</span>
             </span>
           </div>
         </div>
