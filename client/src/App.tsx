@@ -221,6 +221,7 @@ export function App() {
           <MatchPulse
             snapshot={stream.snapshot}
             latestBall={stream.balls[stream.balls.length - 1] ?? null}
+            recentBalls={stream.balls.slice(-12)}
             onOpenScorecard={() => setScorecardOpen(true)}
           />
         </div>

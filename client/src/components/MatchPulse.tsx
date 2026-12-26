@@ -6,6 +6,7 @@ import { LivePitch } from './LivePitch';
 interface MatchPulseProps {
   snapshot: MatchSnapshot | null;
   latestBall: BallEvent | null;
+  recentBalls?: BallEvent[];
   onOpenScorecard: () => void;
 }
 
@@ -16,7 +17,7 @@ interface MatchPulseProps {
  *  - Interactive LivePitch animated ball-trajectory oval
  *  - Powerplay / Middle / Death breakdown + Top Bat & Top Bowl cards
  */
-export function MatchPulse({ snapshot, latestBall, onOpenScorecard }: MatchPulseProps) {
+export function MatchPulse({ snapshot, latestBall, recentBalls = [], onOpenScorecard }: MatchPulseProps) {
   const [selectedOver, setSelectedOver] = useState<OverSummary | null>(null);
   const [chartMode, setChartMode] = useState<'bars' | 'worm'>('bars');
 
@@ -145,7 +146,7 @@ export function MatchPulse({ snapshot, latestBall, onOpenScorecard }: MatchPulse
         <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_290px] lg:items-end">
           {/* Interactive Live Pitch + Phases + Performers — FIRST on mobile so live ball animation sits above the fold! */}
           <div className="order-1 min-w-0 space-y-2.5 lg:order-2">
-            <LivePitch ball={latestBall} />
+            <LivePitch ball={latestBall} recentBalls={recentBalls} />
             <div>
               <div className="mb-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>
                 <span>PP {activeInn.powerplayRuns}</span>
