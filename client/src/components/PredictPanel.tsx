@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Award, CheckCircle2, Lock, Trophy } from 'lucide-react';
 import { ApiError, api } from '../lib/api';
 import type { LeaderboardEntry, PredictionBucket, PredictionRecord, Scoreboard, User } from '../types';
+import { StumpsIllustration } from './CricketArt';
 
 interface PredictPanelProps {
   matchId: string;
@@ -231,8 +232,9 @@ export function PredictPanel({
         </div>
 
         {leaderboard.length === 0 ? (
-          <div className="rounded-xl border border-dashed p-5 text-center text-xs" style={{ borderColor: 'var(--border-strong)', color: 'var(--ink-muted)' }}>
-            No predictions scored yet — be the first to lock in Over {targetOver}!
+          <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed p-5 text-center text-xs" style={{ borderColor: 'var(--border-strong)', color: 'var(--ink-muted)' }}>
+            <StumpsIllustration className="h-11 w-11" />
+            <span>No predictions scored yet — be the first to lock in Over {targetOver}!</span>
           </div>
         ) : (
           <ol className="divide-y" style={{ borderColor: 'var(--border)' }}>

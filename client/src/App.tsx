@@ -208,6 +208,7 @@ export function App() {
         {/* Interactive Over-by-Over Pulse Chart + Full Scorecard trigger */}
         <MatchPulse
           snapshot={stream.snapshot}
+          latestBall={stream.balls[stream.balls.length - 1] ?? null}
           onOpenScorecard={() => setScorecardOpen(true)}
         />
 

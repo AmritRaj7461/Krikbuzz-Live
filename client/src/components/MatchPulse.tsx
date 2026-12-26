@@ -1,9 +1,11 @@
 import { BarChart3, ChevronRight, Flame, Target } from 'lucide-react';
 import { useState } from 'react';
-import type { MatchSnapshot, OverSummary } from '../types';
+import type { BallEvent, MatchSnapshot, OverSummary } from '../types';
+import { LivePitch } from './LivePitch';
 
 interface MatchPulseProps {
   snapshot: MatchSnapshot | null;
+  latestBall: BallEvent | null;
   onOpenScorecard: () => void;
 }
 
@@ -13,7 +15,7 @@ interface MatchPulseProps {
  *  - Powerplay / Middle / Death scoring phase bar
  *  - Top performer chips + Full Scorecard button
  */
-export function MatchPulse({ snapshot, onOpenScorecard }: MatchPulseProps) {
+export function MatchPulse({ snapshot, latestBall, onOpenScorecard }: MatchPulseProps) {
   const [selectedOver, setSelectedOver] = useState<OverSummary | null>(null);
 
   if (!snapshot || snapshot.inningsBreakdown.length === 0) return null;
@@ -181,8 +183,9 @@ export function MatchPulse({ snapshot, onOpenScorecard }: MatchPulseProps) {
             )}
           </div>
 
-          {/* Right Summary Column: Phases + Top Performers */}
+          {/* Right Summary Column: Interactive Live Pitch + Phases + Performers */}
           <div className="space-y-2.5">
+            <LivePitch ball={latestBall} />
             {/* Phase Breakdown Bar */}
             <div>
               <div className="mb-1 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>

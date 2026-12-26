@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Mic, MicOff, Send, ShieldCheck, Sparkles } from 'lucide-react';
 import { useVoiceAsk } from '../hooks/useVoiceAsk';
 import { api } from '../lib/api';
+import { BatBallIllustration } from './CricketArt';
 
 interface AskPanelProps {
   matchId: string;
@@ -166,10 +167,13 @@ export function AskPanel({ matchId }: AskPanelProps) {
 
         {history.length === 0 && !loading && (
           <div
-            className="rounded-xl border border-dashed p-5 text-center text-xs"
+            className="flex flex-col items-center gap-2 rounded-xl border border-dashed p-5 text-center text-xs"
             style={{ borderColor: 'var(--border-strong)', color: 'var(--ink-muted)' }}
           >
-            Tap a quick chip, type a question, or press the mic to ask by voice. Out-of-scope trivia (like weather or past World Cups) is honestly refused.
+            <BatBallIllustration className="h-12 w-12" />
+            <span>
+              Tap a quick chip, type a question, or press the mic to ask by voice. Out-of-scope trivia (like weather or past World Cups) is honestly refused.
+            </span>
           </div>
         )}
 
