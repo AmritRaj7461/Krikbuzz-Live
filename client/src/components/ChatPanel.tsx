@@ -1,4 +1,4 @@
-import { MessageSquare, Send, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Send, ShieldAlert } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError, api } from '../lib/api';
 import { formatTimeShort } from '../lib/ballBadge';
@@ -23,24 +23,35 @@ function avatarColor(name: string): string {
 }
 
 function initialsOf(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? '')
-    .join('') || 'F';
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() ?? '')
+      .join('') || 'F'
+  );
 }
 
+/**
+ * Full-bleed live stream chat (no bulky header eating mobile height!).
+ * - Cricket doodle wallpaper runs edge-to-edge behind floating messages
+ * - Tiny floating rate-limit pill in top-right (5 dots / 10s)
+ * - Only the inner message stream scrolls (`overscroll-contain`), keeping the page locked
+ */
 export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatPanelProps) {
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<{ kind: 'mod' | 'rate' | 'other'; text: string } | null>(null);
   const [remaining, setRemaining] = useState<number>(5);
-  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
+  // Smoothly auto-scroll ONLY the chat container when new messages arrive (never scrolls the page)
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages.length]);
 
   const sendMessage = async (raw: string) => {
@@ -87,119 +98,112 @@ export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatP
 
   return (
     <section
-      className="flex h-[390px] min-h-[330px] flex-col overflow-hidden rounded-2xl sm:h-[440px] lg:h-[520px]"
+      className="flex h-[calc(100dvh-390px)] min-h-[300px] max-h-[460px] flex-col overflow-hidden rounded-2xl sm:h-[460px] sm:max-h-none lg:h-[540px]"
       style={{ background: 'var(--surface)', boxShadow: 'var(--card-shadow)' }}
       aria-label="Live fan chat"
     >
-      {/* Header */}
+      {/* Edge-to-edge doodle wallpaper + isolated inner scroll container */}
       <div
-        className="flex items-center justify-between gap-2 border-b px-4 py-3"
-        style={{ background: 'var(--surface-elevated)', borderColor: 'var(--border)' }}
+        className="relative flex-1 overflow-hidden"
+        style={{ background: 'var(--surface-subtle)' }}
       >
-        <div className="flex items-center gap-2.5">
-          <span
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg"
-            style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
-          >
-            <MessageSquare className="h-4 w-4" />
-          </span>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <h2 className="font-display text-base font-extrabold uppercase tracking-wide" style={{ color: 'var(--ink)' }}>
-                Fan Stand
-              </h2>
-              <span className="live-pulse h-1.5 w-1.5 rounded-full" style={{ background: 'var(--four)' }} />
-            </div>
-            <p className="inline-flex items-center gap-1 text-[10px] font-medium" style={{ color: 'var(--ink-faint)' }}>
-              <ShieldCheck className="h-3 w-3" style={{ color: 'var(--accent)' }} />
-              AI Moderated · {messages.length} msgs
-            </p>
-          </div>
-        </div>
+        <ChatCricketWallpaper />
 
-        {/* Visual 5-slot rate-limit meter */}
-        <div className="flex flex-col items-end gap-1" title="Rate limit: 5 messages per 10 seconds">
-          <span className="font-mono-num text-[9px] font-bold uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>
-            {remaining}/5 left
-          </span>
-          <div className="flex gap-1" aria-hidden="true">
+        {/* Subtle top fade so older chats drift out gracefully */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-7"
+          style={{
+            background: 'linear-gradient(180deg, var(--surface) 0%, transparent 100%)',
+            opacity: 0.72,
+          }}
+        />
+
+        {/* Compact floating live + 5-dot rate-limit chip (zero dedicated header bar!) */}
+        <div
+          className="pointer-events-none absolute right-2.5 top-2 z-[3] inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 backdrop-blur-md"
+          style={{
+            background: 'color-mix(in srgb, var(--surface) 85%, transparent)',
+            boxShadow: '0 2px 10px rgba(0,0,0,0.12)',
+          }}
+          title="Live AI-moderated chat · Max 5 messages per 10 seconds"
+        >
+          <span className="live-pulse h-1.5 w-1.5 rounded-full" style={{ background: 'var(--four)' }} />
+          <div className="flex gap-0.5" aria-label={`${remaining} of 5 messages remaining`}>
             {[1, 2, 3, 4, 5].map((slot) => (
               <span
                 key={slot}
-                className="h-1.5 w-3 rounded-full transition-colors"
+                className="h-1.5 w-2 rounded-full transition-colors"
                 style={{
                   background: slot <= remaining ? 'var(--accent)' : 'var(--dot)',
                 }}
               />
             ))}
           </div>
+          <span className="font-mono-num text-[9.5px] font-bold" style={{ color: 'var(--ink-muted)' }}>
+            {remaining}/5
+          </span>
         </div>
-      </div>
 
-      {/* Message stream over subtle cricket doodle wallpaper */}
-      <div
-        className="relative flex-1 overflow-hidden"
-        style={{ background: 'var(--surface-subtle)' }}
-      >
-        <ChatCricketWallpaper />
+        {/* Isolated inner scrollable message stream (`overscroll-contain` prevents page scroll!) */}
         <div
-          className="thin-scroll relative z-[1] h-full space-y-2.5 overflow-y-auto px-3 py-3"
+          ref={scrollRef}
+          className="thin-scroll relative z-[1] h-full space-y-2 overflow-y-auto overscroll-contain px-3 pb-2.5 pt-8"
           role="log"
           aria-live="polite"
         >
-        {messages.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center text-xs" style={{ color: 'var(--ink-muted)' }}>
-            <ChatStandIllustration className="h-16 w-16" />
-            <span className="font-semibold" style={{ color: 'var(--ink)' }}>Stand is quiet right now</span>
-            <span>Drop the first reaction or tap a chant below!</span>
-          </div>
-        ) : (
-          messages.map((m) => {
-            const isMe = user?.id === m.userId;
-            const avBg = avatarColor(m.userName);
-            return (
-              <div
-                key={m.id}
-                className={`flex items-start gap-2 ${isMe ? 'flex-row-reverse' : ''}`}
-              >
+          {messages.length === 0 ? (
+            <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center text-xs" style={{ color: 'var(--ink-muted)' }}>
+              <ChatStandIllustration className="h-14 w-14" />
+              <span className="font-semibold" style={{ color: 'var(--ink)' }}>Chat is quiet</span>
+              <span>Drop the first reaction or tap a chant below!</span>
+            </div>
+          ) : (
+            messages.map((m) => {
+              const isMe = user?.id === m.userId;
+              const avBg = avatarColor(m.userName);
+              return (
                 <div
-                  className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-[11px] font-extrabold text-[#111317] shadow-xs"
-                  style={{ background: isMe ? 'var(--accent)' : avBg }}
-                  aria-hidden="true"
+                  key={m.id}
+                  className={`flex items-start gap-2 ${isMe ? 'flex-row-reverse' : ''}`}
                 >
-                  {initialsOf(m.userName)}
-                </div>
-                <div
-                  className="max-w-[82%] rounded-2xl px-3 py-2 text-xs backdrop-blur-[2px]"
-                  style={{
-                    background: isMe ? 'var(--accent-soft)' : 'var(--surface)',
-                    boxShadow: isMe
-                      ? 'inset 0 0 0 1px var(--accent-border)'
-                      : '0 2px 8px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.06)',
-                    borderTopRightRadius: isMe ? '4px' : '16px',
-                    borderTopLeftRadius: isMe ? '16px' : '4px',
-                  }}
-                >
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span
-                      className="font-bold"
-                      style={{ color: isMe ? 'var(--accent)' : 'var(--ink)' }}
-                    >
-                      {isMe ? 'You' : m.userName}
-                    </span>
-                    <span className="font-mono-num text-[9.5px]" style={{ color: 'var(--ink-faint)' }}>
-                      {formatTimeShort(m.ts)}
-                    </span>
+                  <div
+                    className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-display text-[10px] font-extrabold text-[#111317] shadow-xs"
+                    style={{ background: isMe ? 'var(--accent)' : avBg }}
+                    aria-hidden="true"
+                  >
+                    {initialsOf(m.userName)}
                   </div>
-                  <p className="mt-0.5 break-words text-[13px] leading-snug" style={{ color: 'var(--ink)' }}>
-                    {m.text}
-                  </p>
+                  <div
+                    className="max-w-[82%] rounded-2xl px-3 py-1.5 text-xs backdrop-blur-[2px]"
+                    style={{
+                      background: isMe ? 'var(--accent-soft)' : 'var(--surface)',
+                      boxShadow: isMe
+                        ? 'inset 0 0 0 1px var(--accent-border)'
+                        : '0 2px 8px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.06)',
+                      borderTopRightRadius: isMe ? '4px' : '16px',
+                      borderTopLeftRadius: isMe ? '16px' : '4px',
+                    }}
+                  >
+                    <div className="flex items-baseline justify-between gap-2.5">
+                      <span
+                        className="text-[11px] font-bold"
+                        style={{ color: isMe ? 'var(--accent)' : 'var(--ink)' }}
+                      >
+                        {isMe ? 'You' : m.userName}
+                      </span>
+                      <span className="font-mono-num text-[9px]" style={{ color: 'var(--ink-faint)' }}>
+                        {formatTimeShort(m.ts)}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 break-words text-[12.5px] leading-snug" style={{ color: 'var(--ink)' }}>
+                      {m.text}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            );
-          })
-        )}
-        <div ref={bottomRef} />
+              );
+            })
+          )}
         </div>
       </div>
 
@@ -207,7 +211,7 @@ export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatP
       {error && (
         <div
           role="alert"
-          className="mx-3 mb-2 flex items-start gap-2 rounded-xl border px-3 py-2 text-xs font-medium"
+          className="mx-2.5 mt-2 flex items-start gap-2 rounded-xl border px-3 py-1.5 text-xs font-medium"
           style={{
             background: error.kind === 'rate' ? 'rgba(245,158,11,0.14)' : 'var(--wicket-soft)',
             borderColor: error.kind === 'rate' ? 'rgba(245,158,11,0.4)' : 'rgba(255,77,90,0.4)',
@@ -225,7 +229,7 @@ export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatP
       )}
 
       {/* Quick Chant Chips */}
-      <div className="flex flex-wrap items-center gap-1.5 border-t px-2.5 pt-2" style={{ borderColor: 'var(--border)' }}>
+      <div className="flex flex-wrap items-center gap-1.5 px-2.5 pt-2">
         {QUICK_CHANTS.map((chant) => (
           <button
             key={chant}
@@ -244,17 +248,14 @@ export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatP
       </div>
 
       {/* Composer */}
-      <form
-        onSubmit={handleSubmit}
-        className="flex items-center gap-2 p-2.5"
-      >
+      <form onSubmit={handleSubmit} className="flex items-center gap-2 p-2.5">
         <input
           ref={inputRef}
           type="text"
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={500}
-          placeholder={user ? 'React to the match…' : 'Sign in to join fan stand…'}
+          placeholder={user ? 'Say something live…' : 'Sign in to chat live…'}
           className="min-w-0 flex-1 rounded-xl px-3 py-2 text-sm outline-none"
           style={{
             background: 'var(--surface-elevated)',
