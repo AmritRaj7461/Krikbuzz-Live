@@ -85,13 +85,13 @@ export function MatchPulse({ snapshot, latestBall, onOpenScorecard }: MatchPulse
           <div className="flex min-w-0 items-center gap-2">
             <BarChart3 className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
             <h2 className="whitespace-nowrap font-display text-base font-extrabold uppercase tracking-wide" style={{ color: 'var(--ink)' }}>
-              Over-by-Over Pulse
+              Match Pulse
             </h2>
             <span
-              className="truncate rounded-full px-2 py-0.5 font-mono-num text-[10px] font-semibold"
+              className="shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 font-mono-num text-[10px] font-bold"
               style={{ background: 'var(--surface-subtle)', color: 'var(--ink-muted)' }}
             >
-              INN {activeInn.innings} · {activeInn.battingTeam}
+              INN {activeInn.innings} · {activeInn.battingTeam.split(' ')[0]}
             </span>
           </div>
 
