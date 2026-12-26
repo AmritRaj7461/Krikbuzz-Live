@@ -136,8 +136,8 @@ export function App() {
       <div
         className={
           isMobileLocked
-            ? 'flex h-[100dvh] flex-col overflow-hidden pb-[74px] lg:block lg:h-auto lg:min-h-screen lg:overflow-visible lg:pb-8'
-            : 'min-h-screen pb-20 lg:pb-8'
+            ? 'flex h-[100dvh] flex-col overflow-hidden pb-[82px] lg:block lg:h-auto lg:min-h-screen lg:overflow-visible lg:pb-8'
+            : 'min-h-screen pb-24 lg:pb-8'
         }
       >
         <TopBar
@@ -338,16 +338,19 @@ export function App() {
           </div>
         </main>
 
-        {/* Mobile Bottom Navigation */}
+        {/* Floating Pill Bottom Navigation (Mobile) */}
         <nav
           aria-label="Primary navigation"
-          className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t backdrop-blur-md lg:hidden"
-          style={{
-            background: 'color-mix(in srgb, var(--bg) 94%, transparent)',
-            borderColor: 'var(--border)',
-          }}
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-3 pt-2 lg:hidden"
+          style={{ paddingBottom: 'max(0.65rem, env(safe-area-inset-bottom))' }}
         >
-          <div className="mx-auto flex max-w-lg items-center justify-around px-2 pt-1.5">
+          <div
+            className="pointer-events-auto flex w-full max-w-md items-center justify-around gap-1 rounded-full p-1.5 backdrop-blur-lg"
+            style={{
+              background: 'color-mix(in srgb, var(--surface) 92%, transparent)',
+              boxShadow: '0 12px 32px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.08)',
+            }}
+          >
             {mobileTabs.map((t) => {
               const active = mobileTab === t.key;
               return (
@@ -356,11 +359,19 @@ export function App() {
                   type="button"
                   onClick={() => setMobileTab(t.key)}
                   aria-current={active ? 'page' : undefined}
-                  className="flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition"
-                  style={{ color: active ? 'var(--accent)' : 'var(--ink-muted)' }}
+                  className="relative flex flex-1 flex-col items-center gap-0.5 rounded-full py-1.5 text-[10.5px] font-bold transition"
+                  style={{ color: active ? 'var(--accent-ink)' : 'var(--ink-muted)' }}
                 >
-                  {t.icon}
-                  <span>{t.label}</span>
+                  {active && (
+                    <motion.span
+                      layoutId="mobileNavPill"
+                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                      className="absolute inset-0 rounded-full"
+                      style={{ background: 'var(--accent)' }}
+                    />
+                  )}
+                  <span className="relative z-[1]">{t.icon}</span>
+                  <span className="relative z-[1]">{t.label}</span>
                 </button>
               );
             })}
