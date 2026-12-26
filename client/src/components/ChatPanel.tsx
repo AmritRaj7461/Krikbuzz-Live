@@ -97,9 +97,9 @@ export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatP
   };
 
   return (
-    <div className="space-y-1.5">
+    <div className="flex h-full min-h-0 flex-col gap-1.5 lg:block lg:h-auto lg:space-y-1.5">
       {/* Slim single-line text heading + live 5-dot rate-limit meter (outside the card — zero bulky header!) */}
-      <div className="flex items-center justify-between px-0.5">
+      <div className="flex shrink-0 items-center justify-between px-0.5">
         <h2
           className="font-display text-sm font-extrabold uppercase tracking-wider"
           style={{ color: 'var(--ink)' }}
@@ -128,7 +128,7 @@ export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatP
       </div>
 
       <section
-        className="flex h-[calc(100dvh-410px)] min-h-[240px] max-h-[430px] flex-col overflow-hidden rounded-2xl sm:h-[460px] sm:max-h-none lg:h-[520px]"
+        className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl lg:h-[520px] lg:flex-none"
         style={{ background: 'var(--surface)', boxShadow: 'var(--card-shadow)' }}
         aria-label="Live fan chat"
       >
