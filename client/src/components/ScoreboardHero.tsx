@@ -82,13 +82,8 @@ export function ScoreboardHero({ match, scoreboard, loading, flash, lastSeq }: S
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 font-mono-num text-[10px]">
-            {sb?.freeHit && (
-              <span className="rounded bg-[#F5A623] px-1.5 py-0.5 text-[9.5px] font-bold text-[#241600]">
-                FREE HIT
-              </span>
-            )}
             <span
-              className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-[#E5ECF2]"
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-[#E5ECF2]"
               title={`Gap-free stream cursor: synced up to ball sequence #${lastSeq}`}
               aria-label={`Sequence number ${lastSeq}, synced`}
             >
@@ -207,11 +202,16 @@ export function ScoreboardHero({ match, scoreboard, loading, flash, lastSeq }: S
             )}
           </div>
 
-          {/* This Over Strip (compact inline!) */}
-          <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-1">
+          {/* This Over Strip (compact inline + FREE HIT badge right where fans look!) */}
+          <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-1">
             <span className="shrink-0 text-[9.5px] font-bold uppercase tracking-wider text-[#B8C4CE]">
               Ov {sb?.currentOverNumber ?? 1}
             </span>
+            {sb?.freeHit && (
+              <span className="shrink-0 whitespace-nowrap rounded bg-[#F5A623] px-1.5 py-0.5 font-mono-num text-[9.5px] font-extrabold text-[#241600]">
+                FREE HIT
+              </span>
+            )}
             <div className="flex flex-wrap items-center gap-1" role="list" aria-label="Deliveries in current over">
               {(sb?.thisOver ?? []).length === 0 ? (
                 <span className="text-[11px] text-[#B8C4CE]">Awaiting ball…</span>
