@@ -60,6 +60,7 @@ matchesRouter.get('/:id/state', async (req, res) => {
       return;
     }
 
+    const INITIAL_BALL_LIMIT = 12;
     const [snapshot, recentBallsRes, chatRes, summariesRes, leaderboard] = await Promise.all([
       getMatchSnapshot(matchId),
       pool.query(
@@ -69,8 +70,8 @@ matchesRouter.get('/:id/state', async (req, res) => {
          FROM balls
          WHERE match_id = $1
          ORDER BY seq DESC
-         LIMIT 40`,
-        [matchId],
+         LIMIT $2`,
+        [matchId, INITIAL_BALL_LIMIT + 1],
       ),
       pool.query(
         `SELECT id, match_id, user_id, user_name, text, created_at
@@ -90,6 +91,9 @@ matchesRouter.get('/:id/state', async (req, res) => {
       getLeaderboard(matchId),
     ]);
 
+    const hasMoreBalls = recentBallsRes.rows.length > INITIAL_BALL_LIMIT;
+    const initialRows = recentBallsRes.rows.slice(0, INITIAL_BALL_LIMIT).reverse();
+
     res.json({
       match: {
         id: match.id,
@@ -106,7 +110,8 @@ matchesRouter.get('/:id/state', async (req, res) => {
         simulatorRunning: match.simulator_running,
       },
       snapshot,
-      recentBalls: recentBallsRes.rows.reverse().map(rowToBallEvent),
+      recentBalls: initialRows.map(rowToBallEvent),
+      hasMoreBalls,
       chat: chatRes.rows.reverse().map((r) => ({
         id: Number(r.id),
         matchId: r.match_id,
@@ -132,10 +137,12 @@ matchesRouter.get('/:id/state', async (req, res) => {
 });
 
 // Required contract: GET /api/matches/:id/balls?since=<seq> -> { "balls": [...] }
+// Optional backward cursor pagination for lazy-loaded scroll history:
+// GET /api/matches/:id/balls?before=<seq>&limit=<n> -> { "balls": [...], "hasMore": bool, "nextBefore": number | null }
 matchesRouter.get('/:id/balls', async (req, res) => {
   const matchId = String(req.params.id);
-  const rawSince = String(req.query.since ?? '0');
-  const since = Math.max(0, Number.parseInt(rawSince, 10) || 0);
+  const rawBefore = req.query.before;
+  const hasBefore = rawBefore !== undefined && String(rawBefore).trim() !== '';
 
   try {
     const match = await getMatchRow(matchId);
@@ -143,6 +150,36 @@ matchesRouter.get('/:id/balls', async (req, res) => {
       res.status(404).json({ error: 'Match not found' });
       return;
     }
+
+    if (hasBefore) {
+      const before = Math.max(0, Number.parseInt(String(rawBefore), 10) || 0);
+      const rawLimit = Number.parseInt(String(req.query.limit ?? '12'), 10);
+      const limit = Number.isFinite(rawLimit) ? Math.min(50, Math.max(1, rawLimit)) : 12;
+
+      const result = await pool.query(
+        `SELECT seq, match_id, cycle, innings, over_number, ball_in_over, label, is_legal,
+                runs, extras, total_runs, extra_type, wicket, wicket_type, batter, non_striker,
+                bowler, batting_team, bowling_team, scoreboard_json, commentary, created_at
+         FROM balls
+         WHERE match_id = $1 AND seq < $2
+         ORDER BY seq DESC
+         LIMIT $3`,
+        [matchId, before, limit + 1],
+      );
+
+      const hasMore = result.rows.length > limit;
+      const pageRows = result.rows.slice(0, limit).reverse();
+      const balls = pageRows.map(rowToBallEvent);
+      res.json({
+        balls,
+        hasMore,
+        nextBefore: balls.length > 0 ? balls[0].seq : null,
+      });
+      return;
+    }
+
+    const rawSince = String(req.query.since ?? '0');
+    const since = Math.max(0, Number.parseInt(rawSince, 10) || 0);
 
     const result = await pool.query(
       `SELECT seq, match_id, cycle, innings, over_number, ball_in_over, label, is_legal,

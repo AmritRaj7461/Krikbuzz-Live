@@ -51,6 +51,7 @@ export interface MatchStateResponse {
   match: MatchInfo;
   snapshot: { scoreboard: Scoreboard } | null;
   recentBalls: BallEvent[];
+  hasMoreBalls?: boolean;
   chat: ChatMessage[];
   summaries: InningsSummary[];
   leaderboard: LeaderboardEntry[];
@@ -77,6 +78,11 @@ export const api = {
 
   getBallsSince: (matchId: string, since: number) =>
     request<{ balls: BallEvent[] }>(`/api/matches/${encodeURIComponent(matchId)}/balls?since=${since}`),
+
+  getOlderBalls: (matchId: string, before: number, limit = 12) =>
+    request<{ balls: BallEvent[]; hasMore: boolean; nextBefore: number | null }>(
+      `/api/matches/${encodeURIComponent(matchId)}/balls?before=${before}&limit=${limit}`,
+    ),
 
   submitPrediction: (matchId: string, payload: { innings: number; over: number; bucket: PredictionBucket }) =>
     request<{ prediction: PredictionRecord }>(`/api/matches/${encodeURIComponent(matchId)}/predictions`, {

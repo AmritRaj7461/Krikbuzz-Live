@@ -40,11 +40,16 @@ export function useMatchStream(
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [hasMoreBalls, setHasMoreBalls] = useState(false);
+  const [loadingMoreBalls, setLoadingMoreBalls] = useState(false);
+  const [loadOlderError, setLoadOlderError] = useState<string | null>(null);
   const [isOfflineCache, setIsOfflineCache] = useState(false);
   const [lastEventFlash, setLastEventFlash] = useState<'wicket' | 'six' | 'four' | null>(null);
   const [toast, setToast] = useState<ToastNotice | null>(null);
 
   const lastSeqRef = useRef<number>(getStoredLastSeq(matchId));
+  const oldestSeqRef = useRef<number | null>(null);
+  const loadingMoreRef = useRef<boolean>(false);
   const wsRef = useRef<WebSocket | null>(null);
   const retryRef = useRef<number>(0);
   const reconnectTimerRef = useRef<number | null>(null);
@@ -75,6 +80,14 @@ export function useMatchStream(
       setMatch(data.match);
       setScoreboard(data.snapshot?.scoreboard ?? null);
       setBalls(data.recentBalls);
+      const oldest = data.recentBalls[0]?.seq ?? null;
+      oldestSeqRef.current = oldest;
+      setLoadOlderError(null);
+      setHasMoreBalls(
+        typeof data.hasMoreBalls === 'boolean'
+          ? data.hasMoreBalls
+          : oldest !== null && oldest > 1,
+      );
       setChat(data.chat);
       setLeaderboard(data.leaderboard);
       setSummaries(data.summaries);
@@ -90,7 +103,7 @@ export function useMatchStream(
       saveOfflineScorecard(matchId, {
         match: data.match,
         scoreboard: data.snapshot?.scoreboard ?? null,
-        balls: data.recentBalls.slice(-25),
+        balls: data.recentBalls.slice(-12),
         savedAt: new Date().toISOString(),
       });
     } catch (err) {
@@ -130,19 +143,23 @@ export function useMatchStream(
           return prev.map((b) => (b.seq === ball.seq ? { ...b, ...ball } : b));
         }
         const next = [...prev, ball].sort((a, b) => a.seq - b.seq);
-        const trimmed = next.slice(-60);
+        if (oldestSeqRef.current === null && next.length > 0) {
+          oldestSeqRef.current = next[0].seq;
+        }
+        // Keep up to 300 loaded balls in memory so scroll-back history stays intact
+        const capped = next.length > 300 ? next.slice(-300) : next;
         setMatch((m) => {
           if (m) {
             saveOfflineScorecard(matchId, {
               match: m,
               scoreboard: ball.scoreboard,
-              balls: trimmed.slice(-25),
+              balls: capped.slice(-12),
               savedAt: new Date().toISOString(),
             });
           }
           return m;
         });
-        return trimmed;
+        return capped;
       });
 
       if (isLive) {
@@ -320,6 +337,33 @@ export function useMatchStream(
     });
   }, []);
 
+  const loadOlderBalls = useCallback(async () => {
+    const before = oldestSeqRef.current;
+    if (!hasMoreBalls || loadingMoreRef.current || before === null || before <= 1) return;
+    loadingMoreRef.current = true;
+    setLoadingMoreBalls(true);
+    setLoadOlderError(null);
+    try {
+      const res = await api.getOlderBalls(matchId, before, 12);
+      if (!mountedRef.current) return;
+      if (res.balls.length > 0) {
+        oldestSeqRef.current = res.balls[0].seq;
+        setBalls((prev) => {
+          const seen = new Set(prev.map((b) => b.seq));
+          const older = res.balls.filter((b) => !seen.has(b.seq));
+          return [...older, ...prev].sort((a, b) => a.seq - b.seq);
+        });
+      }
+      setHasMoreBalls(Boolean(res.hasMore));
+    } catch (err) {
+      if (!mountedRef.current) return;
+      setLoadOlderError((err as Error).message || 'Could not load older balls.');
+    } finally {
+      loadingMoreRef.current = false;
+      if (mountedRef.current) setLoadingMoreBalls(false);
+    }
+  }, [hasMoreBalls, matchId]);
+
   const refreshLeaderboard = useCallback(async () => {
     try {
       const res = await api.getLeaderboard(matchId);
@@ -341,11 +385,15 @@ export function useMatchStream(
     latencyMs,
     loading,
     error,
+    hasMoreBalls,
+    loadingMoreBalls,
+    loadOlderError,
     isOfflineCache,
     lastEventFlash,
     toast,
     lastSeq: lastSeqRef.current,
     retry: hydrateFromServer,
+    loadOlderBalls,
     appendChatMessage,
     refreshLeaderboard,
   };

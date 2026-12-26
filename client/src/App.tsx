@@ -185,7 +185,15 @@ export function App() {
           <div className="hidden gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
             {/* Primary lane: Live Ball-by-Ball Commentary */}
             <div>
-              <BallFeed balls={stream.balls} summaries={stream.summaries} loading={stream.loading} />
+              <BallFeed
+                balls={stream.balls}
+                summaries={stream.summaries}
+                loading={stream.loading}
+                hasMore={stream.hasMoreBalls}
+                loadingMore={stream.loadingMoreBalls}
+                loadOlderError={stream.loadOlderError}
+                onLoadMore={() => void stream.loadOlderBalls()}
+              />
             </div>
 
             {/* Right Rail: Predict / Chat / Ask / Admin */}
@@ -247,7 +255,15 @@ export function App() {
           {/* Mobile Single-Column Tabbed View */}
           <div className="lg:hidden">
             {mobileTab === 'live' && (
-              <BallFeed balls={stream.balls} summaries={stream.summaries} loading={stream.loading} />
+              <BallFeed
+                balls={stream.balls}
+                summaries={stream.summaries}
+                loading={stream.loading}
+                hasMore={stream.hasMoreBalls}
+                loadingMore={stream.loadingMoreBalls}
+                loadOlderError={stream.loadOlderError}
+                onLoadMore={() => void stream.loadOlderBalls()}
+              />
             )}
             {mobileTab === 'predict' && (
               <PredictPanel

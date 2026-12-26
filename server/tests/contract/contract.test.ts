@@ -109,6 +109,22 @@ describe('Required API & WebSocket Contract', () => {
       assert.ok(missed[i].seq > pivot);
       if (i > 0) assert.ok(missed[i].seq > missed[i - 1].seq);
     }
+
+    // Backward cursor pagination for lazy-loaded scroll history
+    const latestSeq = missed[missed.length - 1].seq;
+    const page1 = await jsonReq(`/api/matches/demo/balls?before=${latestSeq}&limit=2`);
+    assert.equal(page1.status, 200);
+    const p1Balls = page1.body.balls as Array<{ seq: number }>;
+    assert.equal(p1Balls.length, 2);
+    assert.ok(p1Balls[1].seq < latestSeq);
+    assert.ok(p1Balls[0].seq < p1Balls[1].seq);
+    assert.equal(typeof page1.body.hasMore, 'boolean');
+    if (page1.body.hasMore) {
+      const page2 = await jsonReq(`/api/matches/demo/balls?before=${page1.body.nextBefore}&limit=2`);
+      const p2Balls = page2.body.balls as Array<{ seq: number }>;
+      assert.ok(p2Balls.length >= 1);
+      assert.ok(p2Balls[p2Balls.length - 1].seq < p1Balls[0].seq);
+    }
   });
 
   it('WS /ws?matchId=demo&since=<seq> replays missed balls in order before live balls', async () => {
