@@ -67,6 +67,14 @@ export function useMatchStream(
     toastTimerRef.current = window.setTimeout(() => setToast(null), 4200);
   }, []);
 
+  const dismissToast = useCallback(() => {
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setToast(null);
+  }, []);
+
   const triggerFlash = useCallback((kind: 'wicket' | 'six' | 'four') => {
     setLastEventFlash(kind);
     if (flashTimerRef.current) window.clearTimeout(flashTimerRef.current);
@@ -406,6 +414,7 @@ export function useMatchStream(
     isOfflineCache,
     lastEventFlash,
     toast,
+    dismissToast,
     lastSeq: lastSeqRef.current,
     retry: hydrateFromServer,
     refreshSnapshot,

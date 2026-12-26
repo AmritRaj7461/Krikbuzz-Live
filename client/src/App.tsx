@@ -14,6 +14,7 @@ import { AskPanel } from './components/AskPanel';
 import { AuthModal } from './components/AuthModal';
 import { BallFeed } from './components/BallFeed';
 import { ChatPanel } from './components/ChatPanel';
+import { LiveToast } from './components/LiveToast';
 import { MatchPulse } from './components/MatchPulse';
 import { PredictPanel } from './components/PredictPanel';
 import { ScorecardModal } from './components/ScorecardModal';
@@ -379,39 +380,8 @@ export function App() {
           </div>
         </nav>
 
-        {/* Floating Live Toast (Wicket / Six / Replay catch-up / Over scored) */}
-        <AnimatePresence>
-          {stream.toast && (
-            <motion.div
-              key={stream.toast.id}
-              initial={{ y: 24, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 24, opacity: 0 }}
-              transition={{ duration: 0.18 }}
-              role="status"
-              aria-live={stream.toast.kind === 'wicket' ? 'assertive' : 'polite'}
-              className="fixed bottom-20 left-1/2 z-40 w-[calc(100%-24px)] max-w-sm -translate-x-1/2 rounded-xl border px-4 py-3 text-xs shadow-xl lg:bottom-5"
-              style={{
-                background:
-                  stream.toast.kind === 'wicket'
-                    ? 'var(--wicket)'
-                    : stream.toast.kind === 'six'
-                      ? 'var(--accent)'
-                      : 'var(--bg-hero)',
-                color:
-                  stream.toast.kind === 'wicket'
-                    ? '#FFFFFF'
-                    : stream.toast.kind === 'six'
-                      ? 'var(--accent-ink)'
-                      : '#F2F0E9',
-                borderColor: 'rgba(255,255,255,0.2)',
-              }}
-            >
-              <div className="font-display text-sm font-extrabold">{stream.toast.title}</div>
-              <div className="mt-0.5 opacity-90">{stream.toast.body}</div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* Floating Live Broadcast Toast (Six / Wicket / Prediction / Replay) */}
+        <LiveToast toast={stream.toast} onDismiss={stream.dismissToast} />
 
         <AuthModal
           open={authOpen}

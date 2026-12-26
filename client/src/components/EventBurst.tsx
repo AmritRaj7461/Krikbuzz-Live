@@ -21,7 +21,7 @@ export function EventBurst({ event }: EventBurstProps) {
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 1.06, opacity: 0, y: -6 }}
           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="pointer-events-none absolute right-4 top-3 z-10 rounded-xl px-3.5 py-1.5 text-right shadow-lg"
+          className="pointer-events-none absolute right-3 top-10 z-10 rounded-xl px-3 py-1 text-right shadow-lg sm:right-5 sm:top-11 sm:px-3.5 sm:py-1.5"
           style={{ background: META[event].bg, color: META[event].fg }}
         >
           <div className="font-display text-sm font-extrabold tracking-tight sm:text-base">
