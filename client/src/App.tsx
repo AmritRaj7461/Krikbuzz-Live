@@ -152,6 +152,7 @@ export function App() {
           user={user}
           onOpenAuth={() => setAuthOpen(true)}
           onLogout={handleLogout}
+          ready={!showSplash}
         />
 
         {/* Offline cached scorecard banner (PWA Bonus) */}

@@ -158,6 +158,21 @@ body {
   animation: livePulse 1.8s ease-in-out infinite;
 }
 
+@keyframes bellRing {
+  0%, 100% { transform: rotate(0deg); }
+  12% { transform: rotate(18deg); }
+  24% { transform: rotate(-16deg); }
+  36% { transform: rotate(13deg); }
+  48% { transform: rotate(-10deg); }
+  60% { transform: rotate(6deg); }
+  72% { transform: rotate(-4deg); }
+  84% { transform: rotate(0deg); }
+}
+.bell-ring {
+  transform-origin: 50% 12%;
+  animation: bellRing 1.05s cubic-bezier(0.36, 0.07, 0.19, 0.97) 2;
+}
+
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
@@ -206,6 +221,7 @@ textarea::placeholder {
 
 @media (prefers-reduced-motion: reduce) {
   .live-pulse,
+  .bell-ring,
   .skeleton {
     animation: none;
   }
