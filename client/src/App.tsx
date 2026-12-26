@@ -130,7 +130,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={`min-h-screen ${mobileTab === 'chat' ? 'pb-16' : 'pb-20'} lg:pb-8`}>
+      <div className={`min-h-screen ${mobileTab === 'chat' ? 'pb-[72px]' : 'pb-20'} lg:pb-8`}>
         <TopBar
           connState={stream.connState}
           latencyMs={stream.latencyMs}
