@@ -67,19 +67,19 @@ export function TopBar({
     : 'U';
 
   return (
-    <header
-      className="sticky top-0 z-30 border-b backdrop-blur-md"
-      style={{
-        background: 'color-mix(in srgb, var(--bg) 90%, transparent)',
-        borderColor: 'var(--border)',
-      }}
-    >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
+    <header className="sticky top-0 z-30 shrink-0 px-3 pt-2 sm:px-5 sm:pt-2.5">
+      <div
+        className="mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full px-2 py-1.5 backdrop-blur-lg sm:px-2.5"
+        style={{
+          background: 'color-mix(in srgb, var(--surface) 90%, transparent)',
+          boxShadow: '0 8px 26px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08)',
+        }}
+      >
         {/* Brand */}
-        <div className="flex items-center gap-2.5 min-w-0">
-          {/* Fixed Brand Mark — stays consistent across all themes */}
+        <div className="flex items-center gap-2 min-w-0">
+          {/* Fixed Brand Mark — rounded circle mirroring profile avatar on the right */}
           <div
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-display text-sm font-extrabold shadow-xs"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-sm font-extrabold shadow-xs"
             style={{ background: '#0E7A4D', color: '#FFFFFF' }}
             aria-hidden="true"
           >
@@ -144,10 +144,9 @@ export function TopBar({
           <button
             type="button"
             onClick={onCycleTheme}
-            className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition hover:opacity-90"
+            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-semibold transition hover:brightness-110"
             style={{
-              background: 'var(--surface)',
-              borderColor: 'var(--border)',
+              background: 'var(--surface-elevated)',
               color: 'var(--ink)',
             }}
             title={`Switch theme (current: ${THEME_LABEL[theme]})`}
@@ -161,10 +160,9 @@ export function TopBar({
             type="button"
             onClick={onTogglePush}
             disabled={pushBusy}
-            className="inline-flex items-center justify-center rounded-lg border p-1.5 text-xs transition hover:opacity-90 disabled:opacity-50"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-xs transition hover:brightness-110 disabled:opacity-50"
             style={{
-              background: pushEnabled ? 'var(--accent-soft)' : 'var(--surface)',
-              borderColor: pushEnabled ? 'var(--accent-border)' : 'var(--border)',
+              background: pushEnabled ? 'var(--accent-soft)' : 'var(--surface-elevated)',
               color: pushEnabled ? 'var(--accent)' : 'var(--ink)',
             }}
             title={pushEnabled ? 'Wicket alerts enabled' : 'Enable wicket push alerts'}
@@ -182,9 +180,9 @@ export function TopBar({
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 aria-label={`Account menu for ${user.name}`}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full p-0.5 text-xs font-semibold transition hover:brightness-110 md:rounded-lg md:px-2 md:py-1"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full p-0.5 text-xs font-semibold transition hover:brightness-110 md:pr-2.5"
                 style={{
-                  background: 'var(--surface)',
+                  background: 'var(--surface-elevated)',
                   color: 'var(--ink)',
                   boxShadow: menuOpen ? '0 0 0 2px var(--accent)' : 'none',
                 }}
@@ -251,7 +249,7 @@ export function TopBar({
             <button
               type="button"
               onClick={onOpenAuth}
-              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-bold transition hover:brightness-105 sm:px-3"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition hover:brightness-105"
               style={{
                 background: 'var(--accent)',
                 color: 'var(--accent-ink)',
