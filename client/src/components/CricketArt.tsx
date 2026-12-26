@@ -184,6 +184,78 @@ export function MedalBadgeArt({ rank }: { rank: 2 | 3 }) {
 }
 
 /**
+ * Repeating WhatsApp-style cricket doodle wallpaper for the Fan Stand chat background.
+ * Uses CSS theme tokens so it looks sharp and tasteful on Graphite, India Day, and Teal Lime.
+ */
+export function ChatCricketWallpaper() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.14]"
+    >
+      <defs>
+        <pattern
+          id="cricket-chat-pattern"
+          x="0"
+          y="0"
+          width="140"
+          height="140"
+          patternUnits="userSpaceOnUse"
+        >
+          {/* Cricket ball with stitched seam */}
+          <g transform="translate(22 24)">
+            <circle cx="0" cy="0" r="10" fill="none" stroke="var(--ink-faint)" strokeWidth="1.5" />
+            <path d="M-5 -7 C-1 -2, -1 2, -5 7" fill="none" stroke="var(--wicket)" strokeWidth="1.3" strokeDasharray="2 1.8" />
+            <path d="M5 -7 C1 -2, 1 2, 5 7" fill="none" stroke="var(--wicket)" strokeWidth="1.3" strokeDasharray="2 1.8" />
+          </g>
+
+          {/* Mini stumps & bails */}
+          <g transform="translate(88 18)">
+            <line x1="0" y1="6" x2="0" y2="28" stroke="var(--ink-faint)" strokeWidth="1.7" strokeLinecap="round" />
+            <line x1="6" y1="5" x2="6" y2="28" stroke="var(--ink-faint)" strokeWidth="1.7" strokeLinecap="round" />
+            <line x1="12" y1="6" x2="12" y2="28" stroke="var(--ink-faint)" strokeWidth="1.7" strokeLinecap="round" />
+            <line x1="-1" y1="3.5" x2="5" y2="3.5" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
+            <line x1="7" y1="3.5" x2="13" y2="3.5" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
+          </g>
+
+          {/* Angled cricket bat */}
+          <g transform="translate(64 76) rotate(-32)">
+            <rect x="-2" y="-16" width="4" height="9" rx="1.2" fill="var(--ink-faint)" />
+            <rect x="-5.5" y="-7" width="11" height="21" rx="2.5" fill="none" stroke="var(--ink-faint)" strokeWidth="1.6" />
+            <line x1="0" y1="-5" x2="0" y2="12" stroke="var(--accent)" strokeWidth="1.2" />
+          </g>
+
+          {/* Boundary flag */}
+          <g transform="translate(114 78)">
+            <line x1="0" y1="0" x2="0" y2="24" stroke="var(--ink-faint)" strokeWidth="1.6" strokeLinecap="round" />
+            <polygon points="0,1 14,5.5 0,10" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinejoin="round" />
+          </g>
+
+          {/* Soaring SIX arc */}
+          <g transform="translate(14 96)">
+            <path d="M 0 18 Q 14 -2 30 6" fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeDasharray="3 2.5" strokeLinecap="round" />
+            <circle cx="31" cy="6.5" r="3.2" fill="var(--accent)" />
+          </g>
+
+          {/* Tiny cheer sparkles & score ticks */}
+          <path d="M56 36 L58 31 L60 36 L65 38 L60 40 L58 45 L56 40 L51 38 Z" fill="var(--accent)" opacity="0.7" />
+          <circle cx="122" cy="48" r="2.2" fill="var(--ink-faint)" />
+          <circle cx="44" cy="66" r="1.8" fill="var(--wicket)" opacity="0.75" />
+          <circle cx="86" cy="122" r="2" fill="var(--accent)" opacity="0.8" />
+          <text x="16" y="64" fontSize="9" fontWeight="800" fontFamily="JetBrains Mono, monospace" fill="var(--ink-faint)">
+            6
+          </text>
+          <text x="108" y="126" fontSize="9" fontWeight="800" fontFamily="JetBrains Mono, monospace" fill="var(--ink-faint)">
+            4
+          </text>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#cricket-chat-pattern)" />
+    </svg>
+  );
+}
+
+/**
  * Compact editorial spot illustrations for Ball-by-Ball Commentary cards.
  * Gives every key delivery visual punch & instant scannability without clutter.
  */

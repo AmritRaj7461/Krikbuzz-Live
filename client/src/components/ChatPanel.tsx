@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ApiError, api } from '../lib/api';
 import { formatTimeShort } from '../lib/ballBadge';
 import type { ChatMessage, User } from '../types';
-import { ChatStandIllustration } from './CricketArt';
+import { ChatCricketWallpaper, ChatStandIllustration } from './CricketArt';
 
 interface ChatPanelProps {
   matchId: string;
@@ -136,8 +136,17 @@ export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatP
         </div>
       </div>
 
-      {/* Message stream */}
-      <div className="thin-scroll flex-1 space-y-2.5 overflow-y-auto px-3 py-3" role="log" aria-live="polite">
+      {/* Message stream over subtle cricket doodle wallpaper */}
+      <div
+        className="relative flex-1 overflow-hidden"
+        style={{ background: 'var(--surface-subtle)' }}
+      >
+        <ChatCricketWallpaper />
+        <div
+          className="thin-scroll relative z-[1] h-full space-y-2.5 overflow-y-auto px-3 py-3"
+          role="log"
+          aria-live="polite"
+        >
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center text-xs" style={{ color: 'var(--ink-muted)' }}>
             <ChatStandIllustration className="h-16 w-16" />
@@ -154,19 +163,19 @@ export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatP
                 className={`flex items-start gap-2 ${isMe ? 'flex-row-reverse' : ''}`}
               >
                 <div
-                  className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-[11px] font-extrabold text-[#111317]"
+                  className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-[11px] font-extrabold text-[#111317] shadow-xs"
                   style={{ background: isMe ? 'var(--accent)' : avBg }}
                   aria-hidden="true"
                 >
                   {initialsOf(m.userName)}
                 </div>
                 <div
-                  className="max-w-[82%] rounded-2xl px-3 py-2 text-xs"
+                  className="max-w-[82%] rounded-2xl px-3 py-2 text-xs backdrop-blur-[2px]"
                   style={{
-                    background: isMe ? 'var(--accent-soft)' : 'var(--surface-elevated)',
+                    background: isMe ? 'var(--accent-soft)' : 'var(--surface)',
                     boxShadow: isMe
                       ? 'inset 0 0 0 1px var(--accent-border)'
-                      : 'inset 0 1px 0 rgba(255,255,255,0.05)',
+                      : '0 2px 8px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.06)',
                     borderTopRightRadius: isMe ? '4px' : '16px',
                     borderTopLeftRadius: isMe ? '16px' : '4px',
                   }}
@@ -191,6 +200,7 @@ export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatP
           })
         )}
         <div ref={bottomRef} />
+        </div>
       </div>
 
       {/* Inline Moderation / Rate-Limit Alert */}
