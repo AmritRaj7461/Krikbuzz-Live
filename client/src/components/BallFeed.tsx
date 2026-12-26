@@ -21,18 +21,18 @@ interface BallFeedProps {
 function BallSkeletonCard() {
   return (
     <div
-      className="rounded-2xl p-3.5"
+      className="rounded-2xl px-3 py-2.5"
       style={{ background: 'var(--surface)', boxShadow: 'var(--card-shadow)' }}
       aria-hidden="true"
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-center gap-3">
         <div className="skeleton h-8 w-8 shrink-0 rounded-full" />
-        <div className="flex-1 space-y-2">
+        <div className="flex-1 space-y-1.5">
           <div className="flex justify-between gap-2">
-            <div className="skeleton h-3.5 w-36" />
-            <div className="skeleton h-3 w-16" />
+            <div className="skeleton h-3 w-36" />
+            <div className="skeleton h-3 w-12" />
           </div>
-          <div className="skeleton h-3.5 w-full" />
+          <div className="skeleton h-3 w-4/5" />
         </div>
       </div>
     </div>
@@ -276,14 +276,20 @@ export function BallFeed({
                         ? { text: 'WIDE', bg: 'var(--extra)', fg: 'var(--extra-ink)' }
                         : null;
 
+              const isKeyMoment = b.wicket || b.runs === 6 || b.runs === 4 || !b.isLegal || b.extras > 0;
+              const ballReactionTotal = REACTION_EMOJIS.reduce(
+                (sum, em) => sum + (reactions[`${b.seq}:${em}`] ?? 0),
+                0,
+              );
+
               return (
                 <motion.li
                   key={b.seq}
                   initial={idx === 0 && filter === 'all' ? { y: -8, opacity: 0 } : false}
                   animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.18 }}
+                  transition={{ duration: 0.16 }}
                   onClick={() => setExpandedSeq((prev) => (prev === b.seq ? null : b.seq))}
-                  className="cursor-pointer rounded-2xl border-l-4 p-3.5 transition-all hover:brightness-[1.03]"
+                  className="cursor-pointer rounded-2xl border-l-4 px-3 py-2.5 transition-all hover:brightness-[1.03]"
                   style={{
                     background: b.wicket
                       ? 'var(--wicket-soft)'
@@ -298,10 +304,11 @@ export function BallFeed({
                       : 'var(--card-shadow)',
                   }}
                 >
-                  <div className="flex items-start gap-3">
-                    <div className="flex shrink-0 flex-col items-center gap-1 pt-0.5">
+                  {/* Compact collapsed row (~62px tall — fits 7–9 balls per mobile screen!) */}
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex shrink-0 flex-col items-center gap-0.5">
                       <span
-                        className={`inline-flex h-9 min-w-9 items-center justify-center font-mono-num text-xs font-extrabold shadow-xs ${st.shape}`}
+                        className={`inline-flex h-8 min-w-8 items-center justify-center font-mono-num text-xs font-extrabold shadow-xs ${st.shape}`}
                         style={{
                           background: st.bg,
                           color: st.fg,
@@ -311,68 +318,130 @@ export function BallFeed({
                       >
                         {b.label}
                       </span>
-                      <span
-                        className="rounded px-1 py-0.5 font-mono-num text-[10px] font-bold leading-none"
-                        style={{ background: 'var(--surface-subtle)', color: 'var(--ink-faint)' }}
-                      >
+                      <span className="font-mono-num text-[9.5px] font-bold leading-none" style={{ color: 'var(--ink-faint)' }}>
                         {overStamp}
                       </span>
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
-                        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-1.5">
                           {eventTag && (
                             <span
-                              className="rounded px-1.5 py-0.5 font-display text-[10px] font-extrabold uppercase tracking-wider leading-none"
+                              className="shrink-0 rounded px-1.5 py-0.5 font-display text-[10px] font-extrabold uppercase tracking-wider leading-none"
                               style={{ background: eventTag.bg, color: eventTag.fg }}
                             >
                               {eventTag.text}
                             </span>
                           )}
-                          <span className="inline-flex items-center gap-1 font-semibold" style={{ color: 'var(--ink)' }}>
+                          <span className="truncate text-xs font-semibold" style={{ color: 'var(--ink)' }}>
                             {b.bowler} to {b.batter}
-                            <ChevronRight
-                              className={`h-3 w-3 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
-                              style={{ color: 'var(--ink-faint)' }}
-                            />
                           </span>
                         </div>
-                        <span className="font-mono-num text-[10px]" style={{ color: 'var(--ink-faint)' }}>
-                          #{b.seq} · {formatTimeShort(b.ts)}
-                        </span>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          {ballReactionTotal > 0 && !isExpanded && (
+                            <span
+                              className="rounded-full px-1.5 py-0.5 font-mono-num text-[9.5px] font-bold"
+                              style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
+                            >
+                              🔥{ballReactionTotal}
+                            </span>
+                          )}
+                          <span className="font-mono-num text-[10.5px] font-bold" style={{ color: 'var(--ink-muted)' }}>
+                            {b.scoreboard.runs}/{b.scoreboard.wickets}
+                          </span>
+                          <ChevronRight
+                            className={`h-3.5 w-3.5 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
+                            style={{ color: 'var(--ink-faint)' }}
+                          />
+                        </div>
                       </div>
 
                       {b.commentary ? (
-                        <div className="mt-1 flex items-center justify-between gap-2.5">
-                          <p className="min-w-0 flex-1 text-[13px] leading-relaxed" style={{ color: 'var(--ink-muted)' }}>
-                            {b.commentary}
-                          </p>
-                          <BallEventSpotArt
-                            kind={
-                              b.wicket
-                                ? 'wicket'
-                                : b.runs === 6
-                                  ? 'six'
-                                  : b.runs === 4
-                                    ? 'four'
-                                    : !b.isLegal || b.extras > 0
-                                      ? 'extra'
-                                      : b.runs > 0
-                                        ? 'run'
-                                        : 'dot'
-                            }
-                          />
-                        </div>
+                        <p
+                          className={`mt-0.5 text-[12px] leading-snug ${isExpanded ? '' : 'line-clamp-1'}`}
+                          style={{ color: 'var(--ink-muted)' }}
+                        >
+                          {b.commentary}
+                        </p>
                       ) : (
-                        <div className="mt-2 space-y-1.5" aria-label="Generating commentary">
-                          <div className="skeleton h-3 w-4/5" />
+                        <div className="mt-1.5" aria-label="Generating commentary">
+                          <div className="skeleton h-2.5 w-3/5" />
                         </div>
                       )}
+                    </div>
 
-                      {/* Quick interactive fan reactions */}
-                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-1">
+                    {/* Show compact spot illustration inline on key moments (W/6/4/Wd/Nb) */}
+                    {isKeyMoment && !isExpanded && (
+                      <div className="hidden shrink-0 sm:block">
+                        <BallEventSpotArt
+                          kind={
+                            b.wicket
+                              ? 'wicket'
+                              : b.runs === 6
+                                ? 'six'
+                                : b.runs === 4
+                                  ? 'four'
+                                  : 'extra'
+                          }
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Expanded Drawer — full artwork, stats breakdown, timestamp & reactions on tap */}
+                  {isExpanded && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      transition={{ duration: 0.16 }}
+                      className="mt-2.5 space-y-2.5 border-t pt-2.5"
+                      style={{ borderColor: 'var(--border)' }}
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="grid flex-1 grid-cols-2 gap-2 text-[11px] sm:grid-cols-4" style={{ color: 'var(--ink-muted)' }}>
+                          <div>
+                            <div className="text-[9px] font-bold uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>Phase</div>
+                            <div className="font-semibold" style={{ color: 'var(--ink)' }}>{phase}</div>
+                          </div>
+                          <div>
+                            <div className="text-[9px] font-bold uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>Runs (bat + ext)</div>
+                            <div className="font-mono-num font-semibold" style={{ color: 'var(--ink)' }}>
+                              {b.runs} + {b.extras} = {b.totalRuns}
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-[9px] font-bold uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>Run Rate</div>
+                            <div className="font-mono-num font-semibold" style={{ color: 'var(--accent)' }}>
+                              {b.scoreboard.runRate.toFixed(2)}
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-[9px] font-bold uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>Type</div>
+                            <div className="font-semibold" style={{ color: 'var(--ink)' }}>
+                              {b.wicket ? (b.wicketType ?? 'Wicket') : b.extraType ? b.extraType : b.isLegal ? 'Legal ball' : 'Extra'}
+                            </div>
+                          </div>
+                        </div>
+                        <BallEventSpotArt
+                          kind={
+                            b.wicket
+                              ? 'wicket'
+                              : b.runs === 6
+                                ? 'six'
+                                : b.runs === 4
+                                  ? 'four'
+                                  : !b.isLegal || b.extras > 0
+                                    ? 'extra'
+                                    : b.runs > 0
+                                      ? 'run'
+                                      : 'dot'
+                          }
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
                           {REACTION_EMOJIS.map((emoji) => {
                             const count = reactions[`${b.seq}:${emoji}`] ?? 0;
                             return (
@@ -396,45 +465,11 @@ export function BallFeed({
                           })}
                         </div>
                         <span className="font-mono-num text-[10px]" style={{ color: 'var(--ink-faint)' }}>
-                          {b.scoreboard.runs}/{b.scoreboard.wickets} ({b.scoreboard.overs})
+                          #{b.seq} · {formatTimeShort(b.ts)} · {b.scoreboard.overs} ov
                         </span>
                       </div>
-
-                      {/* Expandable Ball Detail Strip */}
-                      {isExpanded && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          transition={{ duration: 0.16 }}
-                          className="mt-2.5 grid grid-cols-2 gap-2 border-t pt-2.5 text-[11px] sm:grid-cols-4"
-                          style={{ borderColor: 'var(--border)', color: 'var(--ink-muted)' }}
-                        >
-                          <div>
-                            <div className="text-[9px] uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>Phase</div>
-                            <div className="font-semibold" style={{ color: 'var(--ink)' }}>{phase}</div>
-                          </div>
-                          <div>
-                            <div className="text-[9px] uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>Runs (bat + ext)</div>
-                            <div className="font-mono-num font-semibold" style={{ color: 'var(--ink)' }}>
-                              {b.runs} + {b.extras} = {b.totalRuns}
-                            </div>
-                          </div>
-                          <div>
-                            <div className="text-[9px] uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>Run Rate</div>
-                            <div className="font-mono-num font-semibold" style={{ color: 'var(--accent)' }}>
-                              {b.scoreboard.runRate.toFixed(2)}
-                            </div>
-                          </div>
-                          <div>
-                            <div className="text-[9px] uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>Type</div>
-                            <div className="font-semibold" style={{ color: 'var(--ink)' }}>
-                              {b.wicket ? (b.wicketType ?? 'Wicket') : b.extraType ? b.extraType : b.isLegal ? 'Legal ball' : 'Extra'}
-                            </div>
-                          </div>
-                        </motion.div>
-                      )}
-                    </div>
-                  </div>
+                    </motion.div>
+                  )}
                 </motion.li>
               );
             })}
