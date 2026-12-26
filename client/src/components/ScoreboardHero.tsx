@@ -41,6 +41,7 @@ export function ScoreboardHero({ match, scoreboard, loading, flash, lastSeq }: S
       aria-label="Live scoreboard"
     >
       <div
+        data-tour="scoreboard"
         className={`scoreboard-hero relative overflow-hidden rounded-2xl p-3 transition-shadow duration-300 sm:px-5 sm:py-3.5 ${flashClass}`}
         style={{ boxShadow: 'var(--shadow), inset 0 1px 0 rgba(255,255,255,0.08)' }}
       >

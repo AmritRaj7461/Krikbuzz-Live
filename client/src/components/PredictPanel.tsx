@@ -123,6 +123,7 @@ export function PredictPanel({
     <div className="space-y-4" onKeyDown={onKeyDown}>
       {/* Prediction Card — Modern borderless elevated surface */}
       <section
+        data-tour="predict"
         className="overflow-hidden rounded-2xl p-4"
         style={{ background: 'var(--surface)', boxShadow: 'var(--card-shadow)' }}
         aria-label="Next over prediction"

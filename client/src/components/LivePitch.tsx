@@ -281,6 +281,7 @@ export function LivePitch({ ball, recentBalls = [] }: LivePitchProps) {
 
   return (
     <div
+      data-tour="livepitch"
       className="group relative w-full max-w-full overflow-hidden rounded-2xl"
       style={{
         background: '#061B29',

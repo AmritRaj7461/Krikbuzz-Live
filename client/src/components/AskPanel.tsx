@@ -89,6 +89,7 @@ export function AskPanel({ matchId }: AskPanelProps) {
 
   return (
     <section
+      data-tour="ask"
       className="flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-2xl lg:h-auto lg:min-h-[480px] lg:flex-none"
       style={{ background: 'var(--surface)', boxShadow: 'var(--card-shadow)' }}
       aria-label="Ask the match"

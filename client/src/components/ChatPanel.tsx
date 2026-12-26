@@ -128,6 +128,7 @@ export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatP
       </div>
 
       <section
+        data-tour="chat"
         className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl lg:h-[520px] lg:flex-none"
         style={{ background: 'var(--surface)', boxShadow: 'var(--card-shadow)' }}
         aria-label="Live fan chat"

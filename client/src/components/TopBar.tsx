@@ -283,7 +283,7 @@ export function TopBar({
             <span className="hidden sm:inline">{THEME_LABEL[theme]}</span>
           </button>
 
-          <div ref={bellRef} className="relative shrink-0">
+          <div ref={bellRef} data-tour="bell" className="relative shrink-0">
             <button
               type="button"
               onClick={() => {
