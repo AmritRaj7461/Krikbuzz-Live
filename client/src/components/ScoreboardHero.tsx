@@ -15,7 +15,7 @@ interface ScoreboardHeroProps {
 export function ScoreboardHero({ match, scoreboard, loading, flash, lastSeq }: ScoreboardHeroProps) {
   if (loading && !scoreboard) {
     return (
-      <section className="mx-auto max-w-6xl px-3 pt-3 sm:px-5">
+      <section className="mx-auto w-full max-w-6xl shrink-0 px-3 pt-3 sm:px-5">
         <div className="scoreboard-hero rounded-2xl p-4 sm:p-5" style={{ boxShadow: 'var(--shadow)' }}>
           <div className="skeleton mb-3 h-4 w-44" />
           <div className="skeleton mb-3 h-11 w-52" />
@@ -37,7 +37,7 @@ export function ScoreboardHero({ match, scoreboard, loading, flash, lastSeq }: S
 
   return (
     <section
-      className="mx-auto max-w-6xl px-3 pt-2 sm:px-5 sm:pt-3"
+      className="mx-auto w-full max-w-6xl shrink-0 px-3 pt-2 sm:px-5 sm:pt-3"
       aria-label="Live scoreboard"
     >
       <div

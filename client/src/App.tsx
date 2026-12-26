@@ -158,7 +158,7 @@ export function App() {
         {stream.isOfflineCache && (
           <div
             role="status"
-            className="mx-auto mt-2 flex max-w-6xl items-center justify-between gap-2 px-3 sm:px-5"
+            className="mx-auto mt-2 flex w-full max-w-6xl shrink-0 items-center justify-between gap-2 px-3 sm:px-5"
           >
             <div
               className="flex w-full items-center justify-between rounded-xl border px-3 py-2 text-xs font-medium"
@@ -177,7 +177,7 @@ export function App() {
 
         {/* Push notification feedback note */}
         {push.note && (
-          <div className="mx-auto mt-2 max-w-6xl px-3 sm:px-5">
+          <div className="mx-auto mt-2 w-full max-w-6xl shrink-0 px-3 sm:px-5">
             <p className="rounded-lg px-3 py-1.5 text-xs" style={{ background: 'var(--surface)', color: 'var(--ink-muted)' }}>
               {push.note}
             </p>
@@ -186,7 +186,7 @@ export function App() {
 
         {/* Fatal initial load error */}
         {stream.error && !stream.scoreboard && (
-          <div className="mx-auto mt-4 max-w-6xl px-3 sm:px-5">
+          <div className="mx-auto mt-4 w-full max-w-6xl shrink-0 px-3 sm:px-5">
             <div
               role="alert"
               className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 text-sm"
