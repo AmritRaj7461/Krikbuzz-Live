@@ -15,7 +15,7 @@ import {
 import { useState } from 'react';
 import { useVoiceAsk } from '../hooks/useVoiceAsk';
 import { api } from '../lib/api';
-import { BatBallIllustration } from './CricketArt';
+import { AskAnalyticsWallpaper, BatBallIllustration } from './CricketArt';
 
 interface AskPanelProps {
   matchId: string;
@@ -118,7 +118,12 @@ export function AskPanel({ matchId }: AskPanelProps) {
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col p-3.5">
+      <div
+        className="relative flex flex-1 flex-col overflow-hidden p-3.5"
+        style={{ background: 'var(--surface-subtle)' }}
+      >
+        <AskAnalyticsWallpaper />
+        <div className="relative z-[1] flex flex-1 flex-col">
         {/* Icon-backed suggestion grid */}
         <div className="mb-3 flex flex-wrap gap-1.5">
           {SUGGESTIONS.map((s) => (
@@ -207,8 +212,12 @@ export function AskPanel({ matchId }: AskPanelProps) {
 
           {history.length === 0 && !loading && (
             <div
-              className="flex flex-col items-center gap-2 rounded-2xl p-5 text-center text-xs"
-              style={{ background: 'var(--surface-subtle)', color: 'var(--ink-muted)' }}
+              className="flex flex-col items-center gap-2 rounded-2xl p-5 text-center text-xs backdrop-blur-[2px]"
+              style={{
+                background: 'color-mix(in srgb, var(--surface) 84%, transparent)',
+                color: 'var(--ink-muted)',
+                boxShadow: '0 2px 10px rgba(0,0,0,0.08)',
+              }}
             >
               <BatBallIllustration className="h-14 w-14" />
               <span className="font-bold" style={{ color: 'var(--ink)' }}>Ask anything about the live match</span>
@@ -268,6 +277,7 @@ export function AskPanel({ matchId }: AskPanelProps) {
               </div>
             </article>
           ))}
+        </div>
         </div>
       </div>
     </section>

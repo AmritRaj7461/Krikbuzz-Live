@@ -256,6 +256,81 @@ export function ChatCricketWallpaper() {
 }
 
 /**
+ * Repeating cricket-analytics & AI doodle wallpaper for the Ask the Match panel.
+ * Subtle, theme-reactive across Graphite, India Day, and Teal Lime.
+ */
+export function AskAnalyticsWallpaper() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.13]"
+    >
+      <defs>
+        <pattern
+          id="cricket-ask-pattern"
+          x="0"
+          y="0"
+          width="150"
+          height="150"
+          patternUnits="userSpaceOnUse"
+        >
+          {/* Mini Manhattan bar chart */}
+          <g transform="translate(18 20)">
+            <rect x="0" y="16" width="5" height="12" rx="1.5" fill="var(--ink-faint)" />
+            <rect x="8" y="8" width="5" height="20" rx="1.5" fill="var(--accent)" />
+            <rect x="16" y="13" width="5" height="15" rx="1.5" fill="var(--ink-faint)" />
+            <rect x="24" y="4" width="5" height="24" rx="1.5" fill="var(--wicket)" opacity="0.85" />
+          </g>
+
+          {/* AI Sparkle Star */}
+          <g transform="translate(102 22)">
+            <path d="M12 0 L15 9 L24 12 L15 15 L12 24 L9 15 L0 12 L9 9 Z" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinejoin="round" />
+            <circle cx="28" cy="4" r="1.8" fill="var(--accent)" />
+          </g>
+
+          {/* Target / wagon wheel reticle */}
+          <g transform="translate(68 74)">
+            <circle cx="14" cy="14" r="12" fill="none" stroke="var(--ink-faint)" strokeWidth="1.3" strokeDasharray="3 3" />
+            <circle cx="14" cy="14" r="4" fill="none" stroke="var(--accent)" strokeWidth="1.4" />
+            <line x1="14" y1="0" x2="14" y2="28" stroke="var(--ink-faint)" strokeWidth="1" opacity="0.6" />
+            <line x1="0" y1="14" x2="28" y2="14" stroke="var(--ink-faint)" strokeWidth="1" opacity="0.6" />
+          </g>
+
+          {/* Trend worm curve */}
+          <g transform="translate(16 98)">
+            <path d="M0 24 L10 18 L20 20 L30 9 L42 3" fill="none" stroke="var(--accent)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="30" cy="9" r="2.3" fill="var(--wicket)" />
+            <circle cx="42" cy="3" r="2.3" fill="var(--accent)" />
+          </g>
+
+          {/* Soundwave / voice mic bars */}
+          <g transform="translate(114 96)">
+            <rect x="0" y="9" width="2.8" height="10" rx="1.4" fill="var(--ink-faint)" />
+            <rect x="6" y="4" width="2.8" height="20" rx="1.4" fill="var(--accent)" />
+            <rect x="12" y="7" width="2.8" height="14" rx="1.4" fill="var(--ink-faint)" />
+            <rect x="18" y="10" width="2.8" height="8" rx="1.4" fill="var(--ink-faint)" />
+          </g>
+
+          {/* Subtle cricket stat glyphs */}
+          <text x="64" y="34" fontSize="11" fontWeight="800" fontFamily="JetBrains Mono, monospace" fill="var(--ink-faint)">
+            ?
+          </text>
+          <text x="122" y="66" fontSize="8.5" fontWeight="800" fontFamily="JetBrains Mono, monospace" fill="var(--ink-faint)">
+            RR
+          </text>
+          <text x="20" y="76" fontSize="8.5" fontWeight="800" fontFamily="JetBrains Mono, monospace" fill="var(--ink-faint)">
+            SR
+          </text>
+          <circle cx="88" cy="130" r="2" fill="var(--accent)" opacity="0.7" />
+          <circle cx="46" cy="54" r="1.6" fill="var(--wicket)" opacity="0.75" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#cricket-ask-pattern)" />
+    </svg>
+  );
+}
+
+/**
  * Compact editorial spot illustrations for Ball-by-Ball Commentary cards.
  * Gives every key delivery visual punch & instant scannability without clutter.
  */
