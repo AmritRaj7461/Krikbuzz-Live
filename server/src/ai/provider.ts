@@ -40,6 +40,9 @@ export async function callLlm(opts: LlmOptions): Promise<string | null> {
           generationConfig: {
             maxOutputTokens: maxTokens,
             temperature,
+            ...(config.geminiModel.startsWith('gemini-2.5')
+              ? { thinkingConfig: { thinkingBudget: 0 } }
+              : {}),
             ...(opts.jsonMode ? { responseMimeType: 'application/json' } : {}),
           },
         }),

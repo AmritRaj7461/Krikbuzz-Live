@@ -108,7 +108,7 @@ async function generateAndPublishCommentary(ball: BallEvent): Promise<void> {
       user: JSON.stringify(ballFact),
       maxTokens: 70,
       temperature: 0.35,
-      timeoutMs: 3500,
+      timeoutMs: 6000,
     });
 
     const cleaned = llmText?.replace(/^["']|["']$/g, '').replace(/\s+/g, ' ').trim() ?? '';
