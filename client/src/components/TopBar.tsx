@@ -1,4 +1,4 @@
-import { Bell, BellOff, LogOut, Palette, Radio, ShieldCheck, User, WifiOff } from 'lucide-react';
+import { Bell, BellOff, LogOut, Palette, ShieldCheck, User, WifiOff } from 'lucide-react';
 import type { ConnectionState } from '../hooks/useMatchStream';
 import type { ThemeMode, User as AuthUser } from '../types';
 
@@ -140,26 +140,39 @@ export function TopBar({
           </button>
 
           {user ? (
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1.5">
               <span
-                className="hidden items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium md:inline-flex"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border py-0.5 pl-0.5 pr-0.5 text-xs font-semibold md:rounded-lg md:px-2 md:py-1"
                 style={{
                   background: 'var(--surface)',
                   borderColor: 'var(--border)',
                   color: 'var(--ink)',
                 }}
+                title={`${user.name} (${user.role})`}
+                aria-label={`Signed in as ${user.name}, ${user.role}`}
               >
-                {user.role === 'admin' ? (
-                  <ShieldCheck className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                ) : (
-                  <Radio className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                <span
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-display text-[11px] font-extrabold"
+                  style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}
+                >
+                  {user.name
+                    .trim()
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map((p) => p[0]?.toUpperCase() ?? '')
+                    .join('') || 'U'}
+                </span>
+                <span className="hidden max-w-[110px] truncate md:inline">
+                  {user.name}
+                </span>
+                {user.role === 'admin' && (
+                  <ShieldCheck className="hidden h-3.5 w-3.5 shrink-0 md:inline" style={{ color: 'var(--accent)' }} />
                 )}
-                {user.name}
               </span>
               <button
                 type="button"
                 onClick={onLogout}
-                className="inline-flex items-center justify-center rounded-lg border p-1.5 text-xs transition hover:opacity-90"
+                className="inline-flex shrink-0 items-center justify-center rounded-lg border p-1.5 text-xs transition hover:opacity-90"
                 style={{
                   background: 'var(--surface)',
                   borderColor: 'var(--border)',
