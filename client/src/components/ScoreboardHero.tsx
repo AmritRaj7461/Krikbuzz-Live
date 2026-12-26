@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { CheckCircle2 } from 'lucide-react';
 import { getBallBadgeStyle } from '../lib/ballBadge';
 import type { MatchInfo, Scoreboard } from '../types';
 import { EventBurst } from './EventBurst';
@@ -72,15 +73,29 @@ export function ScoreboardHero({ match, scoreboard, loading, flash, lastSeq }: S
             <span className="shrink-0 rounded bg-white/12 px-1.5 py-0.5 font-mono-num text-[9.5px] font-bold uppercase tracking-wider text-[#F7F6F0]">
               T20 · INN {sb?.innings ?? 1}
             </span>
-            <span className="truncate">{match?.title ?? 'Mumbai Tide vs Bengaluru Volt'}</span>
+            {/* Crisp short codes on mobile (zero truncation!), full team names on sm+ */}
+            <span className="whitespace-nowrap font-semibold text-[#F7F6F0] sm:hidden">
+              {match?.teamA.code ?? 'MMI'} vs {match?.teamB.code ?? 'BLV'}
+            </span>
+            <span className="hidden truncate sm:inline">
+              {match?.title ?? 'Mumbai Tide vs Bengaluru Volt'}
+            </span>
           </div>
-          <div className="flex shrink-0 items-center gap-1.5 font-mono-num text-[10.5px]">
+          <div className="flex shrink-0 items-center gap-1.5 font-mono-num text-[10px]">
             {sb?.freeHit && (
               <span className="rounded bg-[#F5A623] px-1.5 py-0.5 text-[9.5px] font-bold text-[#241600]">
                 FREE HIT
               </span>
             )}
-            <span title="Last received sequence number">#{lastSeq}</span>
+            <span
+              className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-[#E5ECF2]"
+              title={`Gap-free stream cursor: synced up to ball #${lastSeq}`}
+              aria-label={`Synced through ball ${lastSeq}`}
+            >
+              <CheckCircle2 className="h-2.5 w-2.5 shrink-0 text-[#34D399]" />
+              <span className="hidden sm:inline">Synced</span>
+              <span>#{lastSeq}</span>
+            </span>
           </div>
         </div>
 
