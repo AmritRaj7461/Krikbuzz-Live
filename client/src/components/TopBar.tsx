@@ -77,9 +77,10 @@ export function TopBar({
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
         {/* Brand */}
         <div className="flex items-center gap-2.5 min-w-0">
+          {/* Fixed Brand Mark — stays consistent across all themes */}
           <div
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-display text-sm font-extrabold"
-            style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-display text-sm font-extrabold shadow-xs"
+            style={{ background: '#0E7A4D', color: '#FFFFFF' }}
             aria-hidden="true"
           >
             KB
@@ -89,23 +90,26 @@ export function TopBar({
               <span className="whitespace-nowrap font-display text-sm font-bold tracking-tight sm:text-base">
                 Krikbuzz<span className="hidden sm:inline"> Live</span>
               </span>
-              {/* Live status indicator */}
+              {/* Fixed Broadcast Live status indicator — always classic red when live */}
               <span
-                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider sm:gap-1.5 sm:text-[11px]"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider sm:gap-1.5 sm:text-[11px]"
                 style={{
                   background:
                     connState === 'live'
-                      ? 'var(--accent-soft)'
+                      ? 'rgba(239, 68, 68, 0.14)'
                       : connState === 'offline'
-                        ? 'var(--wicket-soft)'
+                        ? 'rgba(100, 116, 139, 0.18)'
                         : 'rgba(245, 166, 35, 0.16)',
                   color:
                     connState === 'live'
-                      ? 'var(--accent)'
+                      ? '#EF4444'
                       : connState === 'offline'
-                        ? 'var(--wicket)'
-                        : 'var(--extra)',
-                  border: '1px solid currentColor',
+                        ? 'var(--ink-muted)'
+                        : '#F59E0B',
+                  border:
+                    connState === 'live'
+                      ? '1px solid rgba(239, 68, 68, 0.5)'
+                      : '1px solid currentColor',
                 }}
                 aria-label={`Connection status: ${connState}`}
               >
