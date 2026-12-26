@@ -232,10 +232,10 @@ export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatP
             type="button"
             disabled={sending}
             onClick={() => void sendMessage(chant)}
-            className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition hover:brightness-110 disabled:opacity-50"
+            className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition hover:brightness-95 disabled:opacity-50"
             style={{
               background: 'var(--surface-elevated)',
-              color: 'var(--ink-muted)',
+              color: 'var(--ink)',
             }}
           >
             {chant}

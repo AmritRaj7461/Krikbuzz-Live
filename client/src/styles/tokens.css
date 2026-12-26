@@ -40,13 +40,13 @@
 }
 
 [data-theme="india"] {
-  --bg: #EFF2F0;
+  --bg: #E8EEEA;
   --bg-hero: #0C2340;
   --surface: #FFFFFF;
-  --surface-elevated: #F4F6F8;
-  --surface-subtle: rgba(12, 35, 64, 0.06);
-  --border: rgba(11, 22, 35, 0.15);
-  --border-strong: rgba(11, 22, 35, 0.3);
+  --surface-elevated: #E1E9E5;
+  --surface-subtle: rgba(12, 35, 64, 0.085);
+  --border: rgba(11, 22, 35, 0.16);
+  --border-strong: rgba(11, 22, 35, 0.32);
   /* Crisp, dark, high-contrast inks — zero washed-out grey */
   --ink: #0B1623;
   --ink-muted: #1E3247;
@@ -166,6 +166,12 @@ body {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-faint);
+  opacity: 0.9;
 }
 
 .thin-scroll::-webkit-scrollbar {
