@@ -119,6 +119,23 @@ export function StumpsIllustration({ className = 'h-12 w-12' }: { className?: st
   );
 }
 
+export function ChatStandIllustration({ className = 'h-14 w-14' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 72 64" className={className} aria-hidden="true">
+      <circle cx="36" cy="32" r="26" fill="var(--accent-soft)" />
+      {/* Back speech bubble */}
+      <rect x="26" y="16" width="32" height="20" rx="8" fill="var(--surface-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <path d="M 48 36 L 52 42 L 42 36" fill="var(--surface-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" strokeLinejoin="round" />
+      {/* Front speech bubble */}
+      <rect x="13" y="25" width="34" height="22" rx="9" fill="var(--accent)" />
+      <path d="M 22 47 L 18 53 L 28 47" fill="var(--accent)" />
+      <circle cx="24" cy="36" r="2.2" fill="var(--accent-ink)" />
+      <circle cx="30" cy="36" r="2.2" fill="var(--accent-ink)" />
+      <circle cx="36" cy="36" r="2.2" fill="var(--accent-ink)" />
+    </svg>
+  );
+}
+
 /**
  * Compact editorial spot illustrations for Ball-by-Ball Commentary cards.
  * Gives every key delivery visual punch & instant scannability without clutter.
