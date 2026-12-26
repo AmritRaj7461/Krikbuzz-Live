@@ -371,9 +371,9 @@ export function BallFeed({
                       )}
                     </div>
 
-                    {/* Show compact spot illustration inline on key moments (W/6/4/Wd/Nb) */}
+                    {/* Show compact spot illustration inline on key moments (W/6/4/Wd/Nb) on ALL viewports including mobile */}
                     {isKeyMoment && !isExpanded && (
-                      <div className="hidden shrink-0 sm:block">
+                      <div className="shrink-0 origin-right scale-[0.82] sm:scale-100">
                         <BallEventSpotArt
                           kind={
                             b.wicket
