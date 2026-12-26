@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { AdminDrawer } from './components/AdminDrawer';
+import { AppTour, TOUR_STORAGE_KEY } from './components/AppTour';
 import { AskPanel } from './components/AskPanel';
 import { AuthModal } from './components/AuthModal';
 import { BallFeed } from './components/BallFeed';
@@ -46,6 +47,47 @@ export function App() {
   const [minSplashDone, setMinSplashDone] = useState(false);
   const [mobileTab, setMobileTab] = useState<TabKey>('live');
   const [desktopRailTab, setDesktopRailTab] = useState<'predict' | 'chat' | 'ask' | 'admin'>('predict');
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourStep, setTourStep] = useState(0);
+
+  // Auto-open the guided app tour once for first-time visitors after the splash finishes
+  useEffect(() => {
+    if (showSplash) return;
+    try {
+      if (!window.localStorage.getItem(TOUR_STORAGE_KEY)) {
+        const t = window.setTimeout(() => {
+          setTourStep(0);
+          setTourOpen(true);
+        }, 450);
+        return () => window.clearTimeout(t);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [showSplash]);
+
+  const openTour = () => {
+    setTourStep(0);
+    setTourOpen(true);
+  };
+
+  const closeTour = (markDone: boolean) => {
+    setTourOpen(false);
+    if (markDone) {
+      try {
+        window.localStorage.setItem(TOUR_STORAGE_KEY, '1');
+      } catch {
+        // ignore storage errors
+      }
+    }
+  };
+
+  const handleTourTabPreview = (tab: TabKey) => {
+    setMobileTab(tab);
+    if (tab === 'predict' || tab === 'chat' || tab === 'ask') {
+      setDesktopRailTab(tab);
+    }
+  };
 
   // Verify stored token silently on mount
   useEffect(() => {
@@ -153,7 +195,8 @@ export function App() {
           user={user}
           onOpenAuth={() => setAuthOpen(true)}
           onLogout={handleLogout}
-          ready={!showSplash}
+          onOpenTour={openTour}
+          ready={!showSplash && !tourOpen}
         />
 
         {/* Offline cached scorecard banner (PWA Bonus) */}
@@ -400,6 +443,14 @@ export function App() {
           visible={showSplash}
           ready={!stream.loading}
           onDismiss={() => setShowSplash(false)}
+        />
+
+        <AppTour
+          open={tourOpen}
+          stepIndex={tourStep}
+          onStepChange={setTourStep}
+          onTabPreview={handleTourTabPreview}
+          onClose={closeTour}
         />
       </div>
     </MotionConfig>

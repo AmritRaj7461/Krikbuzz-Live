@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bell, BellOff, ChevronDown, LogOut, Palette, ShieldCheck, User, WifiOff, X } from 'lucide-react';
+import { Bell, BellOff, ChevronDown, HelpCircle, LogOut, Palette, ShieldCheck, User, WifiOff, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { ConnectionState } from '../hooks/useMatchStream';
 import type { ThemeMode, User as AuthUser } from '../types';
@@ -20,6 +20,7 @@ interface TopBarProps {
   user: AuthUser | null;
   onOpenAuth: () => void;
   onLogout: () => void;
+  onOpenTour?: () => void;
   ready?: boolean;
 }
 
@@ -41,6 +42,7 @@ export function TopBar({
   user,
   onOpenAuth,
   onLogout,
+  onOpenTour,
   ready = true,
 }: TopBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -250,6 +252,22 @@ export function TopBar({
 
         {/* Actions */}
         <div className="flex items-center gap-1.5">
+          {onOpenTour && (
+            <button
+              type="button"
+              onClick={onOpenTour}
+              className="hidden h-8 w-8 items-center justify-center rounded-full text-xs transition hover:brightness-110 sm:inline-flex"
+              style={{
+                background: 'var(--surface-elevated)',
+                color: 'var(--ink)',
+              }}
+              title="Take quick app tour"
+              aria-label="Take quick app tour"
+            >
+              <HelpCircle className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onCycleTheme}
@@ -429,6 +447,22 @@ export function TopBar({
                     </p>
                   </div>
 
+                  {onOpenTour && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onOpenTour();
+                      }}
+                      className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-bold transition hover:brightness-110"
+                      style={{ color: 'var(--ink)' }}
+                    >
+                      <HelpCircle className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                      App tour
+                    </button>
+                  )}
+
                   <button
                     type="button"
                     role="menuitem"
@@ -436,7 +470,7 @@ export function TopBar({
                       setMenuOpen(false);
                       onLogout();
                     }}
-                    className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-bold transition hover:brightness-110"
+                    className="mt-0.5 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-bold transition hover:brightness-110"
                     style={{ color: 'var(--wicket)' }}
                   >
                     <LogOut className="h-3.5 w-3.5" />
