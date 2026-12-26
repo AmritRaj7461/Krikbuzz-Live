@@ -97,35 +97,18 @@ export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatP
   };
 
   return (
-    <section
-      className="flex h-[calc(100dvh-295px)] min-h-[340px] max-h-[520px] flex-col overflow-hidden rounded-2xl sm:h-[480px] sm:max-h-none lg:h-[540px]"
-      style={{ background: 'var(--surface)', boxShadow: 'var(--card-shadow)' }}
-      aria-label="Live fan chat"
-    >
-      {/* Edge-to-edge doodle wallpaper + isolated inner scroll container */}
-      <div
-        className="relative flex-1 overflow-hidden"
-        style={{ background: 'var(--surface-subtle)' }}
-      >
-        <ChatCricketWallpaper />
-
-        {/* Subtle top fade so older chats drift out gracefully */}
+    <div className="space-y-1.5">
+      {/* Slim single-line text heading + live 5-dot rate-limit meter (outside the card — zero bulky header!) */}
+      <div className="flex items-center justify-between px-0.5">
+        <h2
+          className="font-display text-sm font-extrabold uppercase tracking-wider"
+          style={{ color: 'var(--ink)' }}
+        >
+          Live Chat
+        </h2>
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-7"
-          style={{
-            background: 'linear-gradient(180deg, var(--surface) 0%, transparent 100%)',
-            opacity: 0.72,
-          }}
-        />
-
-        {/* Compact floating live + 5-dot rate-limit chip (zero dedicated header bar!) */}
-        <div
-          className="pointer-events-none absolute right-2.5 top-2 z-[3] inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 backdrop-blur-md"
-          style={{
-            background: 'color-mix(in srgb, var(--surface) 85%, transparent)',
-            boxShadow: '0 2px 10px rgba(0,0,0,0.12)',
-          }}
+          className="inline-flex items-center gap-1.5 text-[10px] font-bold"
+          style={{ color: 'var(--ink-faint)' }}
           title="Live AI-moderated chat · Max 5 messages per 10 seconds"
         >
           <span className="live-pulse h-1.5 w-1.5 rounded-full" style={{ background: 'var(--four)' }} />
@@ -133,25 +116,46 @@ export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatP
             {[1, 2, 3, 4, 5].map((slot) => (
               <span
                 key={slot}
-                className="h-1.5 w-2 rounded-full transition-colors"
+                className="h-1.5 w-2.5 rounded-full transition-colors"
                 style={{
                   background: slot <= remaining ? 'var(--accent)' : 'var(--dot)',
                 }}
               />
             ))}
           </div>
-          <span className="font-mono-num text-[9.5px] font-bold" style={{ color: 'var(--ink-muted)' }}>
-            {remaining}/5
-          </span>
+          <span className="font-mono-num">{remaining}/5</span>
         </div>
+      </div>
 
-        {/* Isolated inner scrollable message stream (`overscroll-contain` prevents page scroll!) */}
+      <section
+        className="flex h-[calc(100dvh-390px)] min-h-[250px] max-h-[450px] flex-col overflow-hidden rounded-2xl sm:h-[460px] sm:max-h-none lg:h-[520px]"
+        style={{ background: 'var(--surface)', boxShadow: 'var(--card-shadow)' }}
+        aria-label="Live fan chat"
+      >
+        {/* Edge-to-edge doodle wallpaper + isolated inner scroll container */}
         <div
-          ref={scrollRef}
-          className="thin-scroll relative z-[1] h-full space-y-2 overflow-y-auto overscroll-contain px-3 pb-2.5 pt-8"
-          role="log"
-          aria-live="polite"
+          className="relative flex-1 overflow-hidden"
+          style={{ background: 'var(--surface-subtle)' }}
         >
+          <ChatCricketWallpaper />
+
+          {/* Subtle top fade so older chats drift out gracefully */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-6"
+            style={{
+              background: 'linear-gradient(180deg, var(--surface) 0%, transparent 100%)',
+              opacity: 0.7,
+            }}
+          />
+
+          {/* Isolated inner scrollable message stream (`overscroll-contain` prevents page scroll!) */}
+          <div
+            ref={scrollRef}
+            className="thin-scroll relative z-[1] h-full space-y-2 overflow-y-auto overscroll-contain px-3 py-2.5"
+            role="log"
+            aria-live="polite"
+          >
           {messages.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center text-xs" style={{ color: 'var(--ink-muted)' }}>
               <ChatStandIllustration className="h-14 w-14" />
@@ -274,6 +278,7 @@ export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatP
           <Send className="h-4 w-4" />
         </button>
       </form>
-    </section>
+      </section>
+    </div>
   );
 }
