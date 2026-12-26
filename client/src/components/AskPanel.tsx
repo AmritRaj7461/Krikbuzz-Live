@@ -102,11 +102,11 @@ export function AskPanel({ matchId }: AskPanelProps) {
           </span>
           <div className="min-w-0">
             <h2 className="truncate font-display text-base font-extrabold uppercase tracking-wide" style={{ color: 'var(--ink)' }}>
-              Match AI
+              Pitch Insights
             </h2>
-            <p className="flex items-center gap-1 truncate text-[10px] font-medium" style={{ color: 'var(--ink-faint)' }}>
+            <p className="flex items-center gap-1 whitespace-nowrap text-[10px] font-medium" style={{ color: 'var(--ink-faint)' }}>
               <ShieldCheck className="h-3 w-3 shrink-0" style={{ color: 'var(--accent)' }} />
-              <span className="truncate">Instant answers from live ball data</span>
+              <span>Live stats · Zero guesswork</span>
             </p>
           </div>
         </div>
@@ -157,7 +157,7 @@ export function AskPanel({ matchId }: AskPanelProps) {
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder={voice.listening ? 'Listening… speak your question' : 'Ask about scores, wickets, run rate…'}
+            placeholder={voice.listening ? 'Listening… speak now' : 'Ask about this match…'}
             className="min-w-0 flex-1 rounded-xl px-3 py-2.5 text-sm outline-none"
             style={{
               background: 'var(--surface-elevated)',
