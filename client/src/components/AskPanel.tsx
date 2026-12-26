@@ -77,9 +77,14 @@ export function AskPanel({ matchId }: AskPanelProps) {
     window.setTimeout(() => setCopiedId((cur) => (cur === item.id ? null : cur)), 1500);
   };
 
-  const voice = useVoiceAsk((transcript) => {
-    setQuestion(transcript);
-    void ask(transcript);
+  const voice = useVoiceAsk({
+    onInterimTranscript: (partial) => {
+      setQuestion(partial);
+    },
+    onFinalTranscript: (transcript) => {
+      setQuestion(transcript);
+      void ask(transcript);
+    },
   });
 
   return (
