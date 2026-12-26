@@ -90,31 +90,32 @@ export function AskPanel({ matchId }: AskPanelProps) {
     >
       {/* Header */}
       <div
-        className="flex items-center justify-between gap-2 border-b px-4 py-3"
+        className="flex items-center justify-between gap-2 border-b px-3.5 py-3"
         style={{ background: 'var(--surface-elevated)', borderColor: 'var(--border)' }}
       >
-        <div className="flex items-center gap-2.5">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
           <span
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
             style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
           >
             <Sparkles className="h-4 w-4" />
           </span>
-          <div>
-            <h2 className="font-display text-base font-extrabold uppercase tracking-wide" style={{ color: 'var(--ink)' }}>
+          <div className="min-w-0">
+            <h2 className="truncate font-display text-base font-extrabold uppercase tracking-wide" style={{ color: 'var(--ink)' }}>
               Ask the Match
             </h2>
-            <p className="inline-flex items-center gap-1 text-[10px] font-medium" style={{ color: 'var(--ink-faint)' }}>
-              <ShieldCheck className="h-3 w-3" style={{ color: 'var(--accent)' }} />
-              Numeric-verified · zero invented stats
+            <p className="flex items-center gap-1 truncate text-[10px] font-medium" style={{ color: 'var(--ink-faint)' }}>
+              <ShieldCheck className="h-3 w-3 shrink-0" style={{ color: 'var(--accent)' }} />
+              <span className="truncate">Numeric-verified · no invented stats</span>
             </p>
           </div>
         </div>
         <span
-          className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+          className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
           style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
         >
-          Voice Ready
+          <Mic className="h-2.5 w-2.5 shrink-0" />
+          Voice<span className="hidden sm:inline"> Ready</span>
         </span>
       </div>
 
