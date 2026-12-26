@@ -1,7 +1,6 @@
 import { motion } from 'framer-motion';
 import { getBallBadgeStyle } from '../lib/ballBadge';
 import type { MatchInfo, Scoreboard } from '../types';
-import { StadiumLightsBackdrop } from './CricketArt';
 import { EventBurst } from './EventBurst';
 
 interface ScoreboardHeroProps {
@@ -42,9 +41,23 @@ export function ScoreboardHero({ match, scoreboard, loading, flash, lastSeq }: S
     >
       <div
         className={`scoreboard-hero relative overflow-hidden rounded-2xl border p-4 transition-shadow duration-300 sm:p-5 ${flashClass}`}
-        style={{ borderColor: 'rgba(242, 240, 233, 0.16)', boxShadow: 'var(--shadow)' }}
+        style={{ borderColor: 'rgba(247, 246, 240, 0.2)', boxShadow: 'var(--shadow)' }}
       >
-        <StadiumLightsBackdrop />
+        {/* Bespoke editorial cricket stadium illustration backdrop */}
+        <img
+          src="/stadium-banner.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-45"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(95deg, rgba(6, 28, 20, 0.92) 0%, rgba(7, 34, 24, 0.72) 55%, rgba(7, 30, 22, 0.42) 100%)',
+          }}
+        />
         <EventBurst event={flash} />
         <div className="relative z-[1]">
         {/* Screen-reader live region */}
@@ -117,7 +130,7 @@ export function ScoreboardHero({ match, scoreboard, loading, flash, lastSeq }: S
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-[#90A8BA]">RRR</div>
                   <div
                     className="font-mono-num text-base font-bold"
-                    style={{ color: '#B9F12F' }}
+                    style={{ color: 'var(--hero-accent)' }}
                   >
                     {sb.requiredRate !== null ? sb.requiredRate.toFixed(2) : '—'}
                   </div>

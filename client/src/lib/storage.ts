@@ -44,11 +44,11 @@ export function getStoredUser(): User | null {
 export function getStoredTheme(): ThemeMode {
   try {
     const t = localStorage.getItem(THEME_KEY);
-    if (t === 'stadium' || t === 'studio' || t === 'day') return t;
+    if (t === 'turf' || t === 'india' || t === 'test') return t;
   } catch {
     // ignore
   }
-  return 'stadium';
+  return 'turf';
 }
 
 export function setStoredTheme(theme: ThemeMode): void {

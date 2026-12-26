@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect } from 'react';
+import { HeroCricketMark } from './CricketArt';
 
 interface SplashScreenProps {
   visible: boolean;
@@ -37,65 +38,37 @@ export function SplashScreen({ visible, ready, onDismiss }: SplashScreenProps) {
           onClick={onDismiss}
           className="fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-center overflow-hidden px-6 select-none"
           style={{
-            background:
-              'radial-gradient(90% 65% at 50% 0%, rgba(185, 241, 47, 0.16), transparent 60%), var(--bg-hero)',
-            color: '#F2F0E9',
+            background: '#071E16',
+            color: '#F7F6F0',
           }}
         >
-          {/* Subtle stadium pitch line motif */}
+          {/* Full-bleed bespoke cricket stadium illustration */}
+          <img
+            src="/stadium-banner.jpg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-55"
+          />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-44 opacity-15"
+            className="pointer-events-none absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, transparent 0%, rgba(185,241,47,0.3) 100%)',
+                'radial-gradient(circle at 50% 42%, rgba(7, 30, 22, 0.45) 0%, rgba(5, 20, 15, 0.88) 78%)',
             }}
           />
 
-          {/* Spinning leather cricket ball seam emblem */}
+          {/* Illustrated leather cricket ball + stumps emblem */}
           <motion.div
             initial={{ scale: 0.72, opacity: 0, y: 12 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-            className="relative mb-6"
+            className="relative z-[1] mb-4"
           >
-            <motion.svg
-              width="78"
-              height="78"
-              viewBox="0 0 128 128"
-              animate={{ rotate: 360 }}
-              transition={{ duration: 3.2, repeat: Infinity, ease: 'linear' }}
-              className="drop-shadow-[0_14px_30px_rgba(0,0,0,0.45)]"
-            >
-              <circle cx="64" cy="64" r="52" fill="#E5484D" />
-              <circle
-                cx="64"
-                cy="64"
-                r="52"
-                fill="none"
-                stroke="rgba(255,255,255,0.2)"
-                strokeWidth="2"
-              />
-              <path
-                d="M36 22 C60 52, 60 76, 36 106"
-                fill="none"
-                stroke="#F2F0E9"
-                strokeWidth="5"
-                strokeDasharray="7 6"
-                strokeLinecap="round"
-              />
-              <path
-                d="M92 22 C68 52, 68 76, 92 106"
-                fill="none"
-                stroke="#F2F0E9"
-                strokeWidth="5"
-                strokeDasharray="7 6"
-                strokeLinecap="round"
-              />
-            </motion.svg>
+            <HeroCricketMark className="h-28 w-28 drop-shadow-[0_14px_30px_rgba(0,0,0,0.55)]" />
             <span
-              className="live-pulse absolute -right-1 -top-1 h-4 w-4 rounded-full border-2"
-              style={{ background: '#B9F12F', borderColor: '#0B3048' }}
+              className="live-pulse absolute right-3 top-2 h-4 w-4 rounded-full border-2"
+              style={{ background: '#C8F135', borderColor: '#071E16' }}
             />
           </motion.div>
 
@@ -104,29 +77,29 @@ export function SplashScreen({ visible, ready, onDismiss }: SplashScreenProps) {
             initial={{ y: 12, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.1, duration: 0.35 }}
-            className="text-center"
+            className="relative z-[1] text-center"
           >
-            <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#F2F0E9] sm:text-4xl">
+            <h1 className="font-display text-4xl font-extrabold tracking-wide text-[#F7F6F0] drop-shadow-md sm:text-5xl">
               Krikbuzz{' '}
-              <span style={{ color: '#B9F12F' }}>Live</span>
+              <span style={{ color: '#C8F135' }}>Live</span>
             </h1>
-            <p className="mt-1.5 text-xs font-medium uppercase tracking-[0.22em] text-[#B6C7D4]">
+            <p className="mt-1.5 text-xs font-medium uppercase tracking-[0.22em] text-[#D4E6DF]">
               Mumbai Tide vs Bengaluru Volt
             </p>
           </motion.div>
 
           {/* Live sync progress rail */}
-          <div className="mt-7 w-56 max-w-full">
+          <div className="relative z-[1] mt-7 w-56 max-w-full">
             <div className="h-1 w-full overflow-hidden rounded-full bg-white/15">
               <motion.div
                 initial={{ x: '-100%' }}
                 animate={{ x: ready ? '0%' : '-20%' }}
                 transition={{ duration: ready ? 0.35 : 1.0, ease: [0.22, 1, 0.36, 1] }}
                 className="h-full w-full rounded-full"
-                style={{ background: '#B9F12F' }}
+                style={{ background: '#C8F135' }}
               />
             </div>
-            <div className="mt-2.5 flex items-center justify-between text-[11px] font-medium text-[#90A8BA]">
+            <div className="mt-2.5 flex items-center justify-between text-[11px] font-medium text-[#D4E6DF]">
               <span>{ready ? 'Stream locked · entering pitch' : 'Connecting to live pitch…'}</span>
               <span className="opacity-75">Tap to skip</span>
             </div>

@@ -111,9 +111,9 @@ export function LivePitch({ ball }: LivePitchProps) {
     <button
       type="button"
       onClick={() => setReplayTick((t) => t + 1)}
-      className="group relative w-full overflow-hidden rounded-xl border text-left transition hover:brightness-105"
+      className="group relative block w-full max-w-full overflow-hidden rounded-xl border text-left transition hover:brightness-105"
       style={{
-        background: '#082638',
+        background: '#061F15',
         borderColor: 'var(--border)',
       }}
       title="Tap to replay last ball trajectory"
@@ -121,7 +121,8 @@ export function LivePitch({ ball }: LivePitchProps) {
     >
       <svg
         viewBox="0 0 280 144"
-        className="block h-36 w-full"
+        preserveAspectRatio="xMidYMid meet"
+        className="block aspect-[280/144] w-full max-w-full"
         role="img"
         aria-hidden="true"
       >

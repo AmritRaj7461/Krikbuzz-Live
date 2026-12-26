@@ -1,4 +1,4 @@
-export type ThemeMode = 'stadium' | 'studio' | 'day';
+export type ThemeMode = 'turf' | 'india' | 'test';
 export type UserRole = 'fan' | 'admin';
 export type PredictionBucket = '0-5' | '6-10' | '11+';
 export type TabKey = 'live' | 'predict' | 'chat' | 'ask' | 'admin';

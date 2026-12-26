@@ -37,18 +37,18 @@ export function MatchPulse({ snapshot, latestBall, onOpenScorecard }: MatchPulse
       aria-label="Match pulse analytics"
     >
       <div
-        className="rounded-2xl border p-3.5 sm:p-4"
+        className="overflow-hidden rounded-2xl border p-3.5 sm:p-4"
         style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
       >
         {/* Header Row */}
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <BarChart3 className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-            <h2 className="font-display text-xs font-bold uppercase tracking-wider sm:text-sm" style={{ color: 'var(--ink)' }}>
+          <div className="flex min-w-0 items-center gap-2">
+            <BarChart3 className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
+            <h2 className="whitespace-nowrap font-display text-sm font-bold uppercase tracking-wider" style={{ color: 'var(--ink)' }}>
               Over-by-Over Pulse
             </h2>
             <span
-              className="rounded-full px-2 py-0.5 font-mono-num text-[10px] font-semibold"
+              className="truncate rounded-full px-2 py-0.5 font-mono-num text-[10px] font-semibold"
               style={{ background: 'var(--surface-subtle)', color: 'var(--ink-muted)' }}
             >
               INN {activeInn.innings} · {activeInn.battingTeam}
@@ -58,7 +58,7 @@ export function MatchPulse({ snapshot, latestBall, onOpenScorecard }: MatchPulse
           <button
             type="button"
             onClick={onOpenScorecard}
-            className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition hover:brightness-105"
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition hover:brightness-105"
             style={{
               background: 'var(--accent-soft)',
               borderColor: 'var(--accent-border)',
@@ -70,16 +70,16 @@ export function MatchPulse({ snapshot, latestBall, onOpenScorecard }: MatchPulse
           </button>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-end">
-          {/* Interactive Manhattan SVG Chart */}
-          <div>
+        <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-end">
+          {/* Interactive Manhattan SVG Chart (min-w-0 prevents mobile grid blowout!) */}
+          <div className="min-w-0">
             <div
-              className="thin-scroll flex items-end gap-1.5 overflow-x-auto pb-1 pt-4"
+              className="thin-scroll flex items-end gap-2 overflow-x-auto pb-1.5 pt-7"
               role="list"
               aria-label="Runs per over bar chart"
             >
               {overs.map((ov) => {
-                const heightPct = Math.max(10, Math.round((ov.runs / maxRuns) * 100));
+                const heightPct = Math.max(12, Math.round((ov.runs / maxRuns) * 100));
                 const isSelected = activeTip?.over === ov.over && activeTip?.innings === ov.innings;
                 const barColor =
                   ov.wickets > 0
@@ -97,20 +97,19 @@ export function MatchPulse({ snapshot, latestBall, onOpenScorecard }: MatchPulse
                     onFocus={() => setSelectedOver(ov)}
                     onClick={() => setSelectedOver(ov)}
                     aria-label={`Over ${ov.over}: ${ov.runs} runs, ${ov.wickets} wickets`}
-                    className="group flex shrink-0 flex-col items-center gap-1 outline-none"
-                    style={{ width: '24px' }}
+                    className="group flex w-7 shrink-0 flex-col items-center gap-1.5 outline-none"
                   >
                     <div className="relative flex h-20 w-full items-end justify-center">
                       {ov.wickets > 0 && (
                         <span
-                          className="absolute -top-3.5 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-0.5 font-mono-num text-[9px] font-extrabold text-white"
+                          className="absolute -top-6 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 font-mono-num text-[9px] font-extrabold leading-none text-white shadow-sm"
                           style={{ background: 'var(--wicket)' }}
                         >
                           {ov.wickets > 1 ? `${ov.wickets}W` : 'W'}
                         </span>
                       )}
                       <div
-                        className="w-4 rounded-t-md transition-all duration-200 group-hover:brightness-110"
+                        className="w-5 rounded-t-md transition-all duration-200 group-hover:brightness-110"
                         style={{
                           height: `${heightPct}%`,
                           background: isSelected ? 'var(--accent)' : barColor,
@@ -119,7 +118,7 @@ export function MatchPulse({ snapshot, latestBall, onOpenScorecard }: MatchPulse
                       />
                     </div>
                     <span
-                      className="font-mono-num text-[10px] font-semibold"
+                      className="font-mono-num text-[10px] font-bold leading-none"
                       style={{ color: isSelected ? 'var(--accent)' : 'var(--ink-faint)' }}
                     >
                       {ov.over}
@@ -135,11 +134,11 @@ export function MatchPulse({ snapshot, latestBall, onOpenScorecard }: MatchPulse
                 className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs"
                 style={{ background: 'var(--surface-subtle)' }}
               >
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span className="font-mono-num font-extrabold" style={{ color: 'var(--ink)' }}>
                     Over {activeTip.over}
                   </span>
-                  <span className="font-mono-num font-semibold" style={{ color: 'var(--accent)' }}>
+                  <span className="font-mono-num font-bold" style={{ color: 'var(--accent)' }}>
                     {activeTip.runs} runs
                   </span>
                   {activeTip.wickets > 0 && (
@@ -151,11 +150,11 @@ export function MatchPulse({ snapshot, latestBall, onOpenScorecard }: MatchPulse
                     ({activeTip.bowler})
                   </span>
                 </div>
-                <div className="flex items-center gap-1 font-mono-num text-[10px] font-bold">
+                <div className="flex flex-wrap items-center gap-1 font-mono-num text-[10px] font-bold">
                   {activeTip.balls.map((lbl, idx) => (
                     <span
                       key={idx}
-                      className="rounded px-1.5 py-0.5"
+                      className="inline-flex min-w-[20px] items-center justify-center rounded px-1.5 py-0.5"
                       style={{
                         background:
                           lbl === 'W'
@@ -184,7 +183,7 @@ export function MatchPulse({ snapshot, latestBall, onOpenScorecard }: MatchPulse
           </div>
 
           {/* Right Summary Column: Interactive Live Pitch + Phases + Performers */}
-          <div className="space-y-2.5">
+          <div className="min-w-0 space-y-2.5">
             <LivePitch ball={latestBall} />
             {/* Phase Breakdown Bar */}
             <div>

@@ -1,5 +1,5 @@
 const CACHE_NAME = 'krikbuzz-live-v1';
-const SHELL_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
+const SHELL_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/stadium-banner.jpg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

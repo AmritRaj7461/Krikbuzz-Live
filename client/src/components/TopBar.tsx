@@ -17,9 +17,9 @@ interface TopBarProps {
 }
 
 const THEME_LABEL: Record<ThemeMode, string> = {
-  stadium: 'Stadium',
-  studio: 'Studio',
-  day: 'Day',
+  turf: 'Turf',
+  india: 'India Day',
+  test: 'Heritage',
 };
 
 export function TopBar({

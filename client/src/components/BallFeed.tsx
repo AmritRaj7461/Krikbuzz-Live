@@ -253,6 +253,26 @@ export function BallFeed({
               const overStamp = `${b.over - 1}.${b.ballInOver}`;
               const isExpanded = expandedSeq === b.seq;
               const phase = b.over <= 6 ? 'Powerplay' : b.over <= 15 ? 'Middle' : 'Death';
+              const accentRail = b.wicket
+                ? 'var(--wicket)'
+                : b.runs === 6
+                  ? 'var(--accent)'
+                  : b.runs === 4
+                    ? 'var(--four)'
+                    : !b.isLegal || b.extras > 0
+                      ? 'var(--extra)'
+                      : 'transparent';
+              const eventTag = b.wicket
+                ? { text: 'WICKET', bg: 'var(--wicket)', fg: '#FFFFFF' }
+                : b.runs === 6
+                  ? { text: 'SIX', bg: 'var(--accent)', fg: 'var(--accent-ink)' }
+                  : b.runs === 4
+                    ? { text: 'FOUR', bg: 'var(--four)', fg: 'var(--four-ink)' }
+                    : b.extraType === 'noball'
+                      ? { text: 'NO BALL · FREE HIT', bg: 'var(--extra)', fg: 'var(--extra-ink)' }
+                      : b.extraType === 'wide'
+                        ? { text: 'WIDE', bg: 'var(--extra)', fg: 'var(--extra-ink)' }
+                        : null;
 
               return (
                 <motion.li
@@ -261,49 +281,67 @@ export function BallFeed({
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ duration: 0.18 }}
                   onClick={() => setExpandedSeq((prev) => (prev === b.seq ? null : b.seq))}
-                  className="cursor-pointer rounded-xl border p-3 transition-all hover:brightness-[1.03]"
+                  className="cursor-pointer rounded-xl border border-l-4 p-3.5 transition-all hover:brightness-[1.03]"
                   style={{
                     background: b.wicket
                       ? 'var(--wicket-soft)'
                       : b.runs === 6
                         ? 'var(--accent-soft)'
-                        : 'var(--surface)',
+                        : b.runs === 4
+                          ? 'rgba(34, 197, 94, 0.1)'
+                          : 'var(--surface)',
                     borderColor: isExpanded
                       ? 'var(--accent-border)'
                       : b.wicket
-                        ? 'rgba(229, 72, 77, 0.45)'
+                        ? 'rgba(230, 57, 70, 0.4)'
                         : b.runs === 6
                           ? 'var(--accent-border)'
-                          : 'var(--border)',
+                          : b.runs === 4
+                            ? 'rgba(34, 197, 94, 0.35)'
+                            : 'var(--border)',
+                    borderLeftColor: accentRail === 'transparent' ? 'var(--border-strong)' : accentRail,
                   }}
                 >
                   <div className="flex items-start gap-3">
                     <div className="flex shrink-0 flex-col items-center gap-1 pt-0.5">
                       <span
-                        className={`inline-flex h-8 min-w-8 items-center justify-center font-mono-num text-xs font-extrabold ${st.shape}`}
+                        className={`inline-flex h-9 min-w-9 items-center justify-center font-mono-num text-xs font-extrabold shadow-xs ${st.shape}`}
                         style={{
                           background: st.bg,
                           color: st.fg,
-                          boxShadow: `0 0 0 1px ${st.ring}`,
+                          boxShadow: `0 0 0 1.5px ${st.ring}`,
                         }}
                         aria-label={st.ariaLabel}
                       >
                         {b.label}
                       </span>
-                      <span className="font-mono-num text-[10px]" style={{ color: 'var(--ink-faint)' }}>
+                      <span
+                        className="rounded px-1 py-0.5 font-mono-num text-[10px] font-bold leading-none"
+                        style={{ background: 'var(--surface-subtle)', color: 'var(--ink-faint)' }}
+                      >
                         {overStamp}
                       </span>
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
-                        <span className="inline-flex items-center gap-1 font-semibold" style={{ color: 'var(--ink)' }}>
-                          {b.bowler} to {b.batter}
-                          <ChevronRight
-                            className={`h-3 w-3 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
-                            style={{ color: 'var(--ink-faint)' }}
-                          />
-                        </span>
+                      <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
+                        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                          {eventTag && (
+                            <span
+                              className="rounded px-1.5 py-0.5 font-display text-[10px] font-extrabold uppercase tracking-wider leading-none"
+                              style={{ background: eventTag.bg, color: eventTag.fg }}
+                            >
+                              {eventTag.text}
+                            </span>
+                          )}
+                          <span className="inline-flex items-center gap-1 font-semibold" style={{ color: 'var(--ink)' }}>
+                            {b.bowler} to {b.batter}
+                            <ChevronRight
+                              className={`h-3 w-3 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
+                              style={{ color: 'var(--ink-faint)' }}
+                            />
+                          </span>
+                        </div>
                         <span className="font-mono-num text-[10px]" style={{ color: 'var(--ink-faint)' }}>
                           #{b.seq} · {formatTimeShort(b.ts)}
                         </span>
