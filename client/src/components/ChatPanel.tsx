@@ -233,17 +233,18 @@ export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatP
       )}
 
       {/* Quick Chant Chips — strictly single compact row */}
-      <div className="thin-scroll flex flex-nowrap items-center gap-1.5 overflow-x-auto px-2.5 pt-2">
+      <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto px-2.5 pb-0.5 pt-2">
         {QUICK_CHANTS.map((chant) => (
           <button
             key={chant}
             type="button"
             disabled={sending}
             onClick={() => void sendMessage(chant)}
-            className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold transition hover:brightness-95 disabled:opacity-50"
+            className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold transition hover:brightness-105 disabled:opacity-50"
             style={{
-              background: 'var(--surface-elevated)',
+              background: 'var(--control-bg)',
               color: 'var(--ink)',
+              boxShadow: 'var(--control-shadow)',
             }}
           >
             {chant}
@@ -262,9 +263,9 @@ export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatP
           placeholder={user ? 'Say something live…' : 'Sign in to chat live…'}
           className="min-w-0 flex-1 rounded-xl px-3 py-2 text-sm outline-none"
           style={{
-            background: 'var(--surface-elevated)',
+            background: 'var(--control-bg)',
             color: 'var(--ink)',
-            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05)',
+            boxShadow: 'var(--control-shadow)',
           }}
           aria-label="Chat message"
         />

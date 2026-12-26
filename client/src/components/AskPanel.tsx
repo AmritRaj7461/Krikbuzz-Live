@@ -126,17 +126,18 @@ export function AskPanel({ matchId }: AskPanelProps) {
         <AskAnalyticsWallpaper />
         <div className="relative z-[1] flex min-h-0 flex-1 flex-col">
         {/* Icon-backed suggestion grid — single compact scrollable row on mobile, wrap on desktop */}
-        <div className="thin-scroll mb-2.5 flex shrink-0 flex-nowrap gap-1.5 overflow-x-auto pb-0.5 lg:flex-wrap lg:overflow-visible">
+        <div className="no-scrollbar mb-2.5 flex shrink-0 flex-nowrap gap-1.5 overflow-x-auto px-0.5 py-0.5 lg:flex-wrap lg:overflow-visible">
           {SUGGESTIONS.map((s) => (
             <button
               key={s.query}
               type="button"
               disabled={loading}
               onClick={() => void ask(s.query)}
-              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition hover:brightness-110 disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-semibold transition hover:brightness-110 disabled:opacity-50"
               style={{
-                background: 'var(--surface-elevated)',
+                background: 'var(--control-bg)',
                 color: 'var(--ink)',
+                boxShadow: 'var(--control-shadow)',
               }}
             >
               <span style={{ color: 'var(--accent)' }}>{s.icon}</span>
@@ -158,13 +159,13 @@ export function AskPanel({ matchId }: AskPanelProps) {
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder={voice.listening ? 'Listening… speak now' : 'Ask about this match…'}
-            className="min-w-0 flex-1 rounded-xl px-3 py-2.5 text-sm outline-none"
+            className="min-w-0 flex-1 rounded-xl px-3.5 py-2.5 text-sm outline-none transition"
             style={{
-              background: 'var(--surface-elevated)',
+              background: 'var(--control-bg)',
               color: 'var(--ink)',
               boxShadow: voice.listening
                 ? '0 0 0 2px var(--wicket)'
-                : 'inset 0 1px 0 rgba(255,255,255,0.05)',
+                : 'var(--control-shadow)',
             }}
             aria-label="Ask the match question"
           />
@@ -172,10 +173,11 @@ export function AskPanel({ matchId }: AskPanelProps) {
           <button
             type="button"
             onClick={voice.listening ? voice.stop : voice.start}
-            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition ${voice.listening ? 'live-pulse' : ''}`}
+            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition hover:brightness-110 ${voice.listening ? 'live-pulse' : ''}`}
             style={{
-              background: voice.listening ? 'var(--wicket)' : 'var(--surface-elevated)',
+              background: voice.listening ? 'var(--wicket)' : 'var(--control-bg)',
               color: voice.listening ? '#FFFFFF' : 'var(--ink)',
+              boxShadow: voice.listening ? '0 0 0 2px var(--wicket)' : 'var(--control-shadow)',
             }}
             title={voice.supported ? 'Voice ask (English/India)' : 'Voice input unsupported in this browser'}
             aria-label={voice.listening ? 'Stop voice input' : 'Ask by voice'}
