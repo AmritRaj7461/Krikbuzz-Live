@@ -291,6 +291,21 @@ export function answerDeterministically(question: string, snapshot: MatchSnapsho
     };
   }
 
+  // Teams playing / who is batting or bowling right now
+  if (/(team|teams|playing|versus|\bvs\b|batting|bowling|on strike|who.*bat|who.*bowl)/.test(q)) {
+    const chaseText =
+      sb.innings === 2 && sb.target !== null && sb.requiredRuns !== null
+        ? ` Chasing ${sb.target}, they need ${sb.requiredRuns} runs from ${sb.ballsRemaining} balls.`
+        : '';
+    return {
+      answer: `${snapshot.title} is live (innings ${sb.innings}). ${sb.battingTeam} are currently batting at ${sb.runs}/${sb.wickets} (${sb.overs} ov) against ${sb.bowlingTeam}.${chaseText}`,
+      grounded: true,
+      refused: false,
+      sources: ['scoreboard'],
+      mode: 'deterministic',
+    };
+  }
+
   // Current score / summary
   if (/(score|status|summary|how is|what happened|match|batter|crease|bowler)/.test(q)) {
     const battersText =
@@ -386,7 +401,7 @@ export async function askTheMatch(
     user: `MATCH_DATA:\n${JSON.stringify(compactSnapshot)}\n\nQUESTION: ${cleanedQ}`,
     maxTokens: 160,
     temperature: 0.1,
-    timeoutMs: 4500,
+    timeoutMs: 6500,
   });
 
   if (llmReply) {
