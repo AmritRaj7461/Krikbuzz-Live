@@ -111,10 +111,10 @@ export function LivePitch({ ball }: LivePitchProps) {
     <button
       type="button"
       onClick={() => setReplayTick((t) => t + 1)}
-      className="group relative block w-full max-w-full overflow-hidden rounded-xl border text-left transition hover:brightness-105"
+      className="group relative block w-full max-w-full overflow-hidden rounded-2xl text-left transition hover:brightness-105"
       style={{
         background: '#061F15',
-        borderColor: 'var(--border)',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.08)',
       }}
       title="Tap to replay last ball trajectory"
       aria-label={`Live pitch visual: ${traj.caption}. Click to replay animation.`}

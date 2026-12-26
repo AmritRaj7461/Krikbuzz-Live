@@ -222,10 +222,9 @@ export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatP
             type="button"
             disabled={sending}
             onClick={() => void sendMessage(chant)}
-            className="shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition hover:brightness-110 disabled:opacity-50"
+            className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition hover:brightness-110 disabled:opacity-50"
             style={{
-              background: 'var(--surface-subtle)',
-              borderColor: 'var(--border)',
+              background: 'var(--surface-elevated)',
               color: 'var(--ink-muted)',
             }}
           >
@@ -246,11 +245,11 @@ export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatP
           onChange={(e) => setText(e.target.value)}
           maxLength={500}
           placeholder={user ? 'React to the match…' : 'Sign in to join fan stand…'}
-          className="min-w-0 flex-1 rounded-xl border px-3 py-2 text-sm outline-none"
+          className="min-w-0 flex-1 rounded-xl px-3 py-2 text-sm outline-none"
           style={{
             background: 'var(--surface-elevated)',
-            borderColor: 'var(--border-strong)',
             color: 'var(--ink)',
+            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05)',
           }}
           aria-label="Chat message"
         />

@@ -127,10 +127,9 @@ export function AskPanel({ matchId }: AskPanelProps) {
               type="button"
               disabled={loading}
               onClick={() => void ask(s.query)}
-              className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-semibold transition hover:brightness-110 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition hover:brightness-110 disabled:opacity-50"
               style={{
                 background: 'var(--surface-elevated)',
-                borderColor: 'var(--border-strong)',
                 color: 'var(--ink)',
               }}
             >
@@ -153,11 +152,13 @@ export function AskPanel({ matchId }: AskPanelProps) {
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder={voice.listening ? 'Listening… speak your question' : 'Ask about scores, wickets, run rate…'}
-            className="min-w-0 flex-1 rounded-xl border px-3 py-2.5 text-sm outline-none"
+            className="min-w-0 flex-1 rounded-xl px-3 py-2.5 text-sm outline-none"
             style={{
               background: 'var(--surface-elevated)',
-              borderColor: voice.listening ? 'var(--wicket)' : 'var(--border-strong)',
               color: 'var(--ink)',
+              boxShadow: voice.listening
+                ? '0 0 0 2px var(--wicket)'
+                : 'inset 0 1px 0 rgba(255,255,255,0.05)',
             }}
             aria-label="Ask the match question"
           />
@@ -165,10 +166,9 @@ export function AskPanel({ matchId }: AskPanelProps) {
           <button
             type="button"
             onClick={voice.listening ? voice.stop : voice.start}
-            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition ${voice.listening ? 'live-pulse' : ''}`}
+            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition ${voice.listening ? 'live-pulse' : ''}`}
             style={{
               background: voice.listening ? 'var(--wicket)' : 'var(--surface-elevated)',
-              borderColor: voice.listening ? 'var(--wicket)' : 'var(--border-strong)',
               color: voice.listening ? '#FFFFFF' : 'var(--ink)',
             }}
             title={voice.supported ? 'Voice ask (English/India)' : 'Voice input unsupported in this browser'}
@@ -198,7 +198,7 @@ export function AskPanel({ matchId }: AskPanelProps) {
         {/* Answer Stream */}
         <div className="thin-scroll mt-3.5 flex-1 space-y-2.5 overflow-y-auto">
           {loading && (
-            <div className="rounded-xl border border-l-4 p-3.5" style={{ background: 'var(--surface-elevated)', borderColor: 'var(--border)', borderLeftColor: 'var(--accent)' }}>
+            <div className="rounded-2xl border-l-4 p-3.5" style={{ background: 'var(--surface-elevated)', borderLeftColor: 'var(--accent)' }}>
               <div className="skeleton mb-2 h-3 w-36" />
               <div className="skeleton h-4 w-full" />
               <div className="skeleton mt-1.5 h-4 w-2/3" />
@@ -207,8 +207,8 @@ export function AskPanel({ matchId }: AskPanelProps) {
 
           {history.length === 0 && !loading && (
             <div
-              className="flex flex-col items-center gap-2 rounded-xl border border-dashed p-5 text-center text-xs"
-              style={{ borderColor: 'var(--border-strong)', color: 'var(--ink-muted)' }}
+              className="flex flex-col items-center gap-2 rounded-2xl p-5 text-center text-xs"
+              style={{ background: 'var(--surface-subtle)', color: 'var(--ink-muted)' }}
             >
               <BatBallIllustration className="h-14 w-14" />
               <span className="font-bold" style={{ color: 'var(--ink)' }}>Ask anything about the live match</span>

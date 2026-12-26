@@ -15,7 +15,7 @@ export function ScoreboardHero({ match, scoreboard, loading, flash, lastSeq }: S
   if (loading && !scoreboard) {
     return (
       <section className="mx-auto max-w-6xl px-3 pt-3 sm:px-5">
-        <div className="scoreboard-hero rounded-2xl border p-4 sm:p-5" style={{ borderColor: 'rgba(255,255,255,0.12)' }}>
+        <div className="scoreboard-hero rounded-2xl p-4 sm:p-5" style={{ boxShadow: 'var(--shadow)' }}>
           <div className="skeleton mb-3 h-4 w-44" />
           <div className="skeleton mb-3 h-11 w-52" />
           <div className="skeleton h-7 w-full max-w-md" />
@@ -40,8 +40,8 @@ export function ScoreboardHero({ match, scoreboard, loading, flash, lastSeq }: S
       aria-label="Live scoreboard"
     >
       <div
-        className={`scoreboard-hero relative overflow-hidden rounded-2xl border p-4 transition-shadow duration-300 sm:p-5 ${flashClass}`}
-        style={{ borderColor: 'rgba(247, 246, 240, 0.2)', boxShadow: 'var(--shadow)' }}
+        className={`scoreboard-hero relative overflow-hidden rounded-2xl p-4 transition-shadow duration-300 sm:p-5 ${flashClass}`}
+        style={{ boxShadow: 'var(--shadow), inset 0 1px 0 rgba(255,255,255,0.08)' }}
       >
         {/* Bespoke editorial cricket stadium illustration backdrop */}
         <img
