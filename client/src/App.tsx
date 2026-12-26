@@ -1,0 +1,349 @@
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import {
+  MessageSquare,
+  Radio,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+  Target,
+  WifiOff,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AdminDrawer } from './components/AdminDrawer';
+import { AskPanel } from './components/AskPanel';
+import { AuthModal } from './components/AuthModal';
+import { BallFeed } from './components/BallFeed';
+import { ChatPanel } from './components/ChatPanel';
+import { PredictPanel } from './components/PredictPanel';
+import { ScoreboardHero } from './components/ScoreboardHero';
+import { TopBar } from './components/TopBar';
+import { useMatchStream } from './hooks/useMatchStream';
+import { usePushAlerts } from './hooks/usePushAlerts';
+import { api } from './lib/api';
+import {
+  clearStoredAuth,
+  getStoredTheme,
+  getStoredToken,
+  getStoredUser,
+  setStoredAuth,
+  setStoredTheme,
+} from './lib/storage';
+import type { TabKey, ThemeMode, User } from './types';
+
+const MATCH_ID = 'demo';
+const THEME_ORDER: ThemeMode[] = ['stadium', 'studio', 'day'];
+
+export function App() {
+  const [theme, setTheme] = useState<ThemeMode>(getStoredTheme);
+  const [user, setUser] = useState<User | null>(getStoredUser);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [mobileTab, setMobileTab] = useState<TabKey>('live');
+  const [desktopRailTab, setDesktopRailTab] = useState<'predict' | 'chat' | 'ask' | 'admin'>('predict');
+
+  // Verify stored token silently on mount
+  useEffect(() => {
+    if (!getStoredToken()) return;
+    api
+      .me()
+      .then((res) => setUser(res.user))
+      .catch(() => {
+        clearStoredAuth();
+        setUser(null);
+      });
+  }, []);
+
+  // Apply theme attribute & meta theme-color
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    setStoredTheme(theme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute(
+        'content',
+        theme === 'studio' ? '#1C1D20' : theme === 'day' ? '#ECEAE2' : '#0B3048',
+      );
+    }
+  }, [theme]);
+
+  const cycleTheme = () => {
+    setTheme((prev) => THEME_ORDER[(THEME_ORDER.indexOf(prev) + 1) % THEME_ORDER.length]);
+  };
+
+  const push = usePushAlerts(MATCH_ID);
+  const stream = useMatchStream(MATCH_ID, push.notifyWicket);
+
+  const handleAuthSuccess = (token: string, nextUser: User) => {
+    setStoredAuth(token, nextUser);
+    setUser(nextUser);
+  };
+
+  const handleLogout = () => {
+    clearStoredAuth();
+    setUser(null);
+    if (mobileTab === 'admin') setMobileTab('live');
+    if (desktopRailTab === 'admin') setDesktopRailTab('predict');
+  };
+
+  const mobileTabs: Array<{ key: TabKey; label: string; icon: React.ReactNode }> = [
+    { key: 'live', label: 'Live', icon: <Radio className="h-4 w-4" /> },
+    { key: 'predict', label: 'Predict', icon: <Target className="h-4 w-4" /> },
+    { key: 'chat', label: 'Chat', icon: <MessageSquare className="h-4 w-4" /> },
+    { key: 'ask', label: 'Ask', icon: <Sparkles className="h-4 w-4" /> },
+    ...(user?.role === 'admin'
+      ? [{ key: 'admin' as const, label: 'Admin', icon: <ShieldCheck className="h-4 w-4" /> }]
+      : []),
+  ];
+
+  const railTabs: Array<{ key: 'predict' | 'chat' | 'ask' | 'admin'; label: string; icon: React.ReactNode }> = [
+    { key: 'predict', label: 'Predict', icon: <Target className="h-3.5 w-3.5" /> },
+    { key: 'chat', label: 'Chat', icon: <MessageSquare className="h-3.5 w-3.5" /> },
+    { key: 'ask', label: 'Ask', icon: <Sparkles className="h-3.5 w-3.5" /> },
+    ...(user?.role === 'admin'
+      ? [{ key: 'admin' as const, label: 'Admin', icon: <ShieldCheck className="h-3.5 w-3.5" /> }]
+      : []),
+  ];
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen pb-20 lg:pb-8">
+        <TopBar
+          connState={stream.connState}
+          latencyMs={stream.latencyMs}
+          isOfflineCache={stream.isOfflineCache}
+          theme={theme}
+          onCycleTheme={cycleTheme}
+          pushEnabled={push.enabled}
+          pushBusy={push.busy}
+          onTogglePush={() => void push.toggle()}
+          user={user}
+          onOpenAuth={() => setAuthOpen(true)}
+          onLogout={handleLogout}
+        />
+
+        {/* Offline cached scorecard banner (PWA Bonus) */}
+        {stream.isOfflineCache && (
+          <div
+            role="status"
+            className="mx-auto mt-2 flex max-w-6xl items-center justify-between gap-2 px-3 sm:px-5"
+          >
+            <div
+              className="flex w-full items-center justify-between rounded-xl border px-3 py-2 text-xs font-medium"
+              style={{ background: 'rgba(245, 166, 35, 0.14)', borderColor: 'rgba(245, 166, 35, 0.4)', color: 'var(--extra)' }}
+            >
+              <span className="inline-flex items-center gap-2">
+                <WifiOff className="h-3.5 w-3.5" />
+                Offline mode — showing last cached scorecard. Will auto-sync every missed ball once back online.
+              </span>
+              <button type="button" onClick={() => void stream.retry()} className="underline font-bold">
+                Retry
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Push notification feedback note */}
+        {push.note && (
+          <div className="mx-auto mt-2 max-w-6xl px-3 sm:px-5">
+            <p className="rounded-lg px-3 py-1.5 text-xs" style={{ background: 'var(--surface)', color: 'var(--ink-muted)' }}>
+              {push.note}
+            </p>
+          </div>
+        )}
+
+        {/* Fatal initial load error */}
+        {stream.error && !stream.scoreboard && (
+          <div className="mx-auto mt-4 max-w-6xl px-3 sm:px-5">
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 text-sm"
+              style={{ background: 'var(--wicket-soft)', borderColor: 'rgba(229,72,77,0.45)', color: 'var(--ink)' }}
+            >
+              <span>Could not connect to Krikbuzz Live: {stream.error}</span>
+              <button
+                type="button"
+                onClick={() => void stream.retry()}
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold"
+                style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}
+              >
+                <RefreshCw className="h-3.5 w-3.5" /> Retry
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Hero Scoreboard */}
+        <ScoreboardHero
+          match={stream.match}
+          scoreboard={stream.scoreboard}
+          loading={stream.loading}
+          flash={stream.lastEventFlash}
+          lastSeq={stream.lastSeq}
+        />
+
+        {/* Desktop Broadcast Split-View */}
+        <main className="mx-auto mt-4 max-w-6xl px-3 sm:px-5">
+          <div className="hidden gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
+            {/* Primary lane: Live Ball-by-Ball Commentary */}
+            <div>
+              <BallFeed balls={stream.balls} summaries={stream.summaries} loading={stream.loading} />
+            </div>
+
+            {/* Right Rail: Predict / Chat / Ask / Admin */}
+            <aside className="sticky top-16 space-y-3">
+              <div
+                role="tablist"
+                aria-label="Match tools"
+                className="flex gap-1 rounded-xl border p-1"
+                style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+              >
+                {railTabs.map((t) => {
+                  const active = desktopRailTab === t.key;
+                  return (
+                    <button
+                      key={t.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setDesktopRailTab(t.key)}
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition"
+                      style={{
+                        background: active ? 'var(--accent)' : 'transparent',
+                        color: active ? 'var(--accent-ink)' : 'var(--ink-muted)',
+                      }}
+                    >
+                      {t.icon}
+                      {t.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {desktopRailTab === 'predict' && (
+                <PredictPanel
+                  matchId={MATCH_ID}
+                  scoreboard={stream.scoreboard}
+                  leaderboard={stream.leaderboard}
+                  user={user}
+                  onOpenAuth={() => setAuthOpen(true)}
+                  onRefreshLeaderboard={() => void stream.refreshLeaderboard()}
+                />
+              )}
+              {desktopRailTab === 'chat' && (
+                <ChatPanel
+                  matchId={MATCH_ID}
+                  messages={stream.chat}
+                  user={user}
+                  onOpenAuth={() => setAuthOpen(true)}
+                  onSent={stream.appendChatMessage}
+                />
+              )}
+              {desktopRailTab === 'ask' && <AskPanel matchId={MATCH_ID} />}
+              {desktopRailTab === 'admin' && user?.role === 'admin' && (
+                <AdminDrawer matchId={MATCH_ID} />
+              )}
+            </aside>
+          </div>
+
+          {/* Mobile Single-Column Tabbed View */}
+          <div className="lg:hidden">
+            {mobileTab === 'live' && (
+              <BallFeed balls={stream.balls} summaries={stream.summaries} loading={stream.loading} />
+            )}
+            {mobileTab === 'predict' && (
+              <PredictPanel
+                matchId={MATCH_ID}
+                scoreboard={stream.scoreboard}
+                leaderboard={stream.leaderboard}
+                user={user}
+                onOpenAuth={() => setAuthOpen(true)}
+                onRefreshLeaderboard={() => void stream.refreshLeaderboard()}
+              />
+            )}
+            {mobileTab === 'chat' && (
+              <ChatPanel
+                matchId={MATCH_ID}
+                messages={stream.chat}
+                user={user}
+                onOpenAuth={() => setAuthOpen(true)}
+                onSent={stream.appendChatMessage}
+              />
+            )}
+            {mobileTab === 'ask' && <AskPanel matchId={MATCH_ID} />}
+            {mobileTab === 'admin' && user?.role === 'admin' && (
+              <AdminDrawer matchId={MATCH_ID} />
+            )}
+          </div>
+        </main>
+
+        {/* Mobile Bottom Navigation */}
+        <nav
+          aria-label="Primary navigation"
+          className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t backdrop-blur-md lg:hidden"
+          style={{
+            background: 'color-mix(in srgb, var(--bg) 94%, transparent)',
+            borderColor: 'var(--border)',
+          }}
+        >
+          <div className="mx-auto flex max-w-lg items-center justify-around px-2 pt-1.5">
+            {mobileTabs.map((t) => {
+              const active = mobileTab === t.key;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => setMobileTab(t.key)}
+                  aria-current={active ? 'page' : undefined}
+                  className="flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition"
+                  style={{ color: active ? 'var(--accent)' : 'var(--ink-muted)' }}
+                >
+                  {t.icon}
+                  <span>{t.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+
+        {/* Floating Live Toast (Wicket / Six / Replay catch-up / Over scored) */}
+        <AnimatePresence>
+          {stream.toast && (
+            <motion.div
+              key={stream.toast.id}
+              initial={{ y: 24, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 24, opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              role="status"
+              aria-live={stream.toast.kind === 'wicket' ? 'assertive' : 'polite'}
+              className="fixed bottom-20 left-1/2 z-40 w-[calc(100%-24px)] max-w-sm -translate-x-1/2 rounded-xl border px-4 py-3 text-xs shadow-xl lg:bottom-5"
+              style={{
+                background:
+                  stream.toast.kind === 'wicket'
+                    ? 'var(--wicket)'
+                    : stream.toast.kind === 'six'
+                      ? 'var(--accent)'
+                      : 'var(--bg-hero)',
+                color:
+                  stream.toast.kind === 'wicket'
+                    ? '#FFFFFF'
+                    : stream.toast.kind === 'six'
+                      ? 'var(--accent-ink)'
+                      : '#F2F0E9',
+                borderColor: 'rgba(255,255,255,0.2)',
+              }}
+            >
+              <div className="font-display text-sm font-extrabold">{stream.toast.title}</div>
+              <div className="mt-0.5 opacity-90">{stream.toast.body}</div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AuthModal
+          open={authOpen}
+          onClose={() => setAuthOpen(false)}
+          onSuccess={handleAuthSuccess}
+        />
+      </div>
+    </MotionConfig>
+  );
+}

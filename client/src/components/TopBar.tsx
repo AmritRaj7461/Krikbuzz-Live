@@ -1,0 +1,192 @@
+import { Bell, BellOff, LogOut, Palette, Radio, ShieldCheck, User, WifiOff } from 'lucide-react';
+import type { ConnectionState } from '../hooks/useMatchStream';
+import type { ThemeMode, User as AuthUser } from '../types';
+
+interface TopBarProps {
+  connState: ConnectionState;
+  latencyMs: number | null;
+  isOfflineCache: boolean;
+  theme: ThemeMode;
+  onCycleTheme: () => void;
+  pushEnabled: boolean;
+  pushBusy: boolean;
+  onTogglePush: () => void;
+  user: AuthUser | null;
+  onOpenAuth: () => void;
+  onLogout: () => void;
+}
+
+const THEME_LABEL: Record<ThemeMode, string> = {
+  stadium: 'Stadium',
+  studio: 'Studio',
+  day: 'Day',
+};
+
+export function TopBar({
+  connState,
+  latencyMs,
+  isOfflineCache,
+  theme,
+  onCycleTheme,
+  pushEnabled,
+  pushBusy,
+  onTogglePush,
+  user,
+  onOpenAuth,
+  onLogout,
+}: TopBarProps) {
+  return (
+    <header
+      className="sticky top-0 z-30 border-b backdrop-blur-md"
+      style={{
+        background: 'color-mix(in srgb, var(--bg) 90%, transparent)',
+        borderColor: 'var(--border)',
+      }}
+    >
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
+        {/* Brand */}
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-display text-sm font-extrabold"
+            style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}
+            aria-hidden="true"
+          >
+            KB
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <span className="whitespace-nowrap font-display text-sm font-bold tracking-tight sm:text-base">
+                Krikbuzz<span className="hidden sm:inline"> Live</span>
+              </span>
+              {/* Live status indicator */}
+              <span
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider sm:gap-1.5 sm:text-[11px]"
+                style={{
+                  background:
+                    connState === 'live'
+                      ? 'var(--accent-soft)'
+                      : connState === 'offline'
+                        ? 'var(--wicket-soft)'
+                        : 'rgba(245, 166, 35, 0.16)',
+                  color:
+                    connState === 'live'
+                      ? 'var(--accent)'
+                      : connState === 'offline'
+                        ? 'var(--wicket)'
+                        : 'var(--extra)',
+                  border: '1px solid currentColor',
+                }}
+                aria-label={`Connection status: ${connState}`}
+              >
+                {connState === 'offline' ? (
+                  <WifiOff className="h-3 w-3" />
+                ) : (
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${connState === 'live' ? 'live-pulse' : ''}`}
+                    style={{ background: 'currentColor' }}
+                  />
+                )}
+                {connState === 'live'
+                  ? latencyMs !== null
+                    ? (
+                      <>
+                        Live<span className="hidden sm:inline"> · {latencyMs}ms</span>
+                      </>
+                    )
+                    : 'Live'
+                  : connState === 'reconnecting'
+                    ? 'Syncing'
+                    : isOfflineCache
+                      ? 'Offline'
+                      : 'Connecting'}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onCycleTheme}
+            className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition hover:opacity-90"
+            style={{
+              background: 'var(--surface)',
+              borderColor: 'var(--border)',
+              color: 'var(--ink)',
+            }}
+            title={`Switch theme (current: ${THEME_LABEL[theme]})`}
+            aria-label={`Switch theme, current theme ${THEME_LABEL[theme]}`}
+          >
+            <Palette className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+            <span className="hidden sm:inline">{THEME_LABEL[theme]}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onTogglePush}
+            disabled={pushBusy}
+            className="inline-flex items-center justify-center rounded-lg border p-1.5 text-xs transition hover:opacity-90 disabled:opacity-50"
+            style={{
+              background: pushEnabled ? 'var(--accent-soft)' : 'var(--surface)',
+              borderColor: pushEnabled ? 'var(--accent-border)' : 'var(--border)',
+              color: pushEnabled ? 'var(--accent)' : 'var(--ink)',
+            }}
+            title={pushEnabled ? 'Wicket alerts enabled' : 'Enable wicket push alerts'}
+            aria-label={pushEnabled ? 'Disable wicket push alerts' : 'Enable wicket push alerts'}
+            aria-pressed={pushEnabled}
+          >
+            {pushEnabled ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
+          </button>
+
+          {user ? (
+            <div className="flex items-center gap-1">
+              <span
+                className="hidden items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium md:inline-flex"
+                style={{
+                  background: 'var(--surface)',
+                  borderColor: 'var(--border)',
+                  color: 'var(--ink)',
+                }}
+              >
+                {user.role === 'admin' ? (
+                  <ShieldCheck className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                ) : (
+                  <Radio className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                )}
+                {user.name}
+              </span>
+              <button
+                type="button"
+                onClick={onLogout}
+                className="inline-flex items-center justify-center rounded-lg border p-1.5 text-xs transition hover:opacity-90"
+                style={{
+                  background: 'var(--surface)',
+                  borderColor: 'var(--border)',
+                  color: 'var(--ink-muted)',
+                }}
+                title={`Sign out (${user.name})`}
+                aria-label="Sign out"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenAuth}
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-bold transition hover:brightness-105 sm:px-3"
+              style={{
+                background: 'var(--accent)',
+                color: 'var(--accent-ink)',
+              }}
+            >
+              <User className="h-3.5 w-3.5" />
+              Sign in
+            </button>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
