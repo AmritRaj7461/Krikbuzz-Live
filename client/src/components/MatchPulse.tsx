@@ -82,11 +82,13 @@ export function MatchPulse({ snapshot, latestBall, onOpenScorecard }: MatchPulse
       >
         {/* Header Row */}
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <BarChart3 className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
-            <h2 className="whitespace-nowrap font-display text-base font-extrabold uppercase tracking-wide" style={{ color: 'var(--ink)' }}>
-              Match Pulse
-            </h2>
+          <div className="flex w-full min-w-0 items-center justify-between gap-2 sm:w-auto sm:justify-start">
+            <div className="flex min-w-0 items-center gap-2">
+              <BarChart3 className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
+              <h2 className="whitespace-nowrap font-display text-base font-extrabold uppercase tracking-wide" style={{ color: 'var(--ink)' }}>
+                Match Pulse
+              </h2>
+            </div>
             <span
               className="shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 font-mono-num text-[10px] font-bold"
               style={{ background: 'var(--surface-subtle)', color: 'var(--ink-muted)' }}
