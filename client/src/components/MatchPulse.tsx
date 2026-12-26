@@ -140,12 +140,66 @@ export function MatchPulse({ snapshot, latestBall, onOpenScorecard }: MatchPulse
           </div>
         </div>
 
-        <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-end">
-          {/* Interactive Broadcast SVG Chart */}
-          <div className="min-w-0">
+        <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_290px] lg:items-end">
+          {/* Interactive Live Pitch + Phases + Performers — FIRST on mobile so live ball animation sits above the fold! */}
+          <div className="order-1 min-w-0 space-y-2.5 lg:order-2">
+            <LivePitch ball={latestBall} />
+            <div>
+              <div className="mb-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>
+                <span>PP {activeInn.powerplayRuns}</span>
+                <span>Mid {activeInn.middleRuns}</span>
+                <span>Death {activeInn.deathRuns}</span>
+              </div>
+              <div className="flex h-2 w-full overflow-hidden rounded-full" style={{ background: 'var(--surface-subtle)' }}>
+                <div
+                  className="h-full transition-all duration-300"
+                  style={{ width: `${(activeInn.powerplayRuns / phaseTotal) * 100}%`, background: 'var(--accent)' }}
+                />
+                <div
+                  className="h-full transition-all duration-300"
+                  style={{ width: `${(activeInn.middleRuns / phaseTotal) * 100}%`, background: 'var(--four)' }}
+                />
+                <div
+                  className="h-full transition-all duration-300"
+                  style={{ width: `${(activeInn.deathRuns / phaseTotal) * 100}%`, background: 'var(--extra)' }}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="rounded-xl p-2.5" style={{ background: 'var(--surface-subtle)' }}>
+                <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>
+                  <Flame className="h-3 w-3" style={{ color: 'var(--accent)' }} /> Top Bat
+                </div>
+                <div className="mt-0.5 truncate font-semibold" style={{ color: 'var(--ink)' }}>
+                  {snapshot.topScorer?.name ?? '—'}
+                </div>
+                <div className="font-mono-num text-[11px] font-bold" style={{ color: 'var(--accent)' }}>
+                  {snapshot.topScorer ? `${snapshot.topScorer.runs} (${snapshot.topScorer.balls})` : 'No runs'}
+                </div>
+              </div>
+
+              <div className="rounded-xl p-2.5" style={{ background: 'var(--surface-subtle)' }}>
+                <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>
+                  <Target className="h-3 w-3" style={{ color: 'var(--wicket)' }} /> Top Bowl
+                </div>
+                <div className="mt-0.5 truncate font-semibold" style={{ color: 'var(--ink)' }}>
+                  {snapshot.topWicketTaker?.name ?? '—'}
+                </div>
+                <div className="font-mono-num text-[11px] font-bold" style={{ color: 'var(--wicket)' }}>
+                  {snapshot.topWicketTaker
+                    ? `${snapshot.topWicketTaker.wickets}/${snapshot.topWicketTaker.runs} (${snapshot.topWicketTaker.overs})`
+                    : 'No wickets'}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive Broadcast SVG Chart — SECOND on mobile, left main column on desktop */}
+          <div className="order-2 min-w-0 lg:order-1">
             <div
-              className="thin-scroll overflow-x-auto rounded-xl border px-2 py-1.5"
-              style={{ background: 'var(--surface-elevated)', borderColor: 'var(--border)' }}
+              className="thin-scroll overflow-x-auto rounded-2xl px-2 py-2"
+              style={{ background: 'var(--surface-elevated)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05)' }}
             >
               <svg
                 width={chartW}
@@ -405,8 +459,8 @@ export function MatchPulse({ snapshot, latestBall, onOpenScorecard }: MatchPulse
             {/* Selected Over Live Tooltip Strip */}
             {activeTip && (
               <div
-                className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs"
-                style={{ background: 'var(--surface-subtle)', borderColor: 'var(--border)' }}
+                className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs"
+                style={{ background: 'var(--surface-subtle)' }}
               >
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span className="font-mono-num font-extrabold" style={{ color: 'var(--ink)' }}>
@@ -454,60 +508,6 @@ export function MatchPulse({ snapshot, latestBall, onOpenScorecard }: MatchPulse
                 </div>
               </div>
             )}
-          </div>
-
-          {/* Right Summary Column: Interactive Live Pitch + Phases + Performers */}
-          <div className="min-w-0 space-y-2.5">
-            <LivePitch ball={latestBall} />
-            <div>
-              <div className="mb-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>
-                <span>PP {activeInn.powerplayRuns}</span>
-                <span>Mid {activeInn.middleRuns}</span>
-                <span>Death {activeInn.deathRuns}</span>
-              </div>
-              <div className="flex h-2 w-full overflow-hidden rounded-full" style={{ background: 'var(--surface-subtle)' }}>
-                <div
-                  className="h-full transition-all duration-300"
-                  style={{ width: `${(activeInn.powerplayRuns / phaseTotal) * 100}%`, background: 'var(--accent)' }}
-                />
-                <div
-                  className="h-full transition-all duration-300"
-                  style={{ width: `${(activeInn.middleRuns / phaseTotal) * 100}%`, background: 'var(--four)' }}
-                />
-                <div
-                  className="h-full transition-all duration-300"
-                  style={{ width: `${(activeInn.deathRuns / phaseTotal) * 100}%`, background: 'var(--extra)' }}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="rounded-xl border p-2.5" style={{ background: 'var(--surface-subtle)', borderColor: 'var(--border)' }}>
-                <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>
-                  <Flame className="h-3 w-3" style={{ color: 'var(--accent)' }} /> Top Bat
-                </div>
-                <div className="mt-0.5 truncate font-semibold" style={{ color: 'var(--ink)' }}>
-                  {snapshot.topScorer?.name ?? '—'}
-                </div>
-                <div className="font-mono-num text-[11px] font-bold" style={{ color: 'var(--accent)' }}>
-                  {snapshot.topScorer ? `${snapshot.topScorer.runs} (${snapshot.topScorer.balls})` : 'No runs'}
-                </div>
-              </div>
-
-              <div className="rounded-xl border p-2.5" style={{ background: 'var(--surface-subtle)', borderColor: 'var(--border)' }}>
-                <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--ink-faint)' }}>
-                  <Target className="h-3 w-3" style={{ color: 'var(--wicket)' }} /> Top Bowl
-                </div>
-                <div className="mt-0.5 truncate font-semibold" style={{ color: 'var(--ink)' }}>
-                  {snapshot.topWicketTaker?.name ?? '—'}
-                </div>
-                <div className="font-mono-num text-[11px] font-bold" style={{ color: 'var(--wicket)' }}>
-                  {snapshot.topWicketTaker
-                    ? `${snapshot.topWicketTaker.wickets}/${snapshot.topWicketTaker.runs} (${snapshot.topWicketTaker.overs})`
-                    : 'No wickets'}
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>

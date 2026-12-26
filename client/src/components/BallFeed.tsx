@@ -21,8 +21,8 @@ interface BallFeedProps {
 function BallSkeletonCard() {
   return (
     <div
-      className="rounded-xl border p-3.5"
-      style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+      className="rounded-2xl p-3.5"
+      style={{ background: 'var(--surface)', boxShadow: 'var(--card-shadow)' }}
       aria-hidden="true"
     >
       <div className="flex items-start gap-3">
@@ -157,10 +157,11 @@ export function BallFeed({
       {summaries.map((sum) => (
         <article
           key={`${sum.cycle}-${sum.innings}`}
-          className="rounded-2xl border p-4"
+          className="rounded-2xl border-l-4 p-4"
           style={{
             background: 'var(--accent-soft)',
-            borderColor: 'var(--accent-border)',
+            borderLeftColor: 'var(--accent)',
+            boxShadow: 'var(--card-shadow)',
           }}
         >
           <div className="mb-1.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
@@ -208,11 +209,11 @@ export function BallFeed({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFilter(c.key)}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition hover:opacity-90"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition hover:brightness-110"
                 style={{
                   background: active ? 'var(--accent)' : 'var(--surface)',
                   color: active ? 'var(--accent-ink)' : 'var(--ink-muted)',
-                  borderColor: active ? 'var(--accent)' : 'var(--border)',
+                  boxShadow: active ? '0 4px 14px rgba(0,0,0,0.22)' : 'var(--card-shadow)',
                 }}
               >
                 {c.label}
@@ -282,25 +283,19 @@ export function BallFeed({
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ duration: 0.18 }}
                   onClick={() => setExpandedSeq((prev) => (prev === b.seq ? null : b.seq))}
-                  className="cursor-pointer rounded-xl border border-l-4 p-3.5 transition-all hover:brightness-[1.03]"
+                  className="cursor-pointer rounded-2xl border-l-4 p-3.5 transition-all hover:brightness-[1.03]"
                   style={{
                     background: b.wicket
                       ? 'var(--wicket-soft)'
                       : b.runs === 6
                         ? 'var(--accent-soft)'
                         : b.runs === 4
-                          ? 'rgba(34, 197, 94, 0.1)'
+                          ? 'rgba(34, 197, 94, 0.11)'
                           : 'var(--surface)',
-                    borderColor: isExpanded
-                      ? 'var(--accent-border)'
-                      : b.wicket
-                        ? 'rgba(230, 57, 70, 0.4)'
-                        : b.runs === 6
-                          ? 'var(--accent-border)'
-                          : b.runs === 4
-                            ? 'rgba(34, 197, 94, 0.35)'
-                            : 'var(--border)',
-                    borderLeftColor: accentRail === 'transparent' ? 'var(--border-strong)' : accentRail,
+                    borderLeftColor: accentRail === 'transparent' ? 'var(--surface-elevated)' : accentRail,
+                    boxShadow: isExpanded
+                      ? '0 0 0 1.5px var(--accent-border), var(--card-shadow)'
+                      : 'var(--card-shadow)',
                   }}
                 >
                   <div className="flex items-start gap-3">
@@ -387,11 +382,11 @@ export function BallFeed({
                                 whileTap={{ scale: 0.85 }}
                                 onClick={(e) => bumpReaction(b.seq, emoji, e)}
                                 aria-label={`React with ${emoji} to ball ${overStamp}`}
-                                className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition hover:brightness-110"
+                                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] transition hover:brightness-110"
                                 style={{
                                   background: count > 0 ? 'var(--accent-soft)' : 'var(--surface-subtle)',
-                                  borderColor: count > 0 ? 'var(--accent-border)' : 'var(--border)',
                                   color: count > 0 ? 'var(--accent)' : 'var(--ink-muted)',
+                                  boxShadow: count > 0 ? 'inset 0 0 0 1px var(--accent-border)' : 'none',
                                 }}
                               >
                                 <span>{emoji}</span>

@@ -55,8 +55,8 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm rounded-2xl border p-5"
-        style={{ background: 'var(--surface)', borderColor: 'var(--border-strong)', boxShadow: 'var(--shadow)' }}
+        className="w-full max-w-sm rounded-2xl p-5"
+        style={{ background: 'var(--surface)', boxShadow: 'var(--shadow)' }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">

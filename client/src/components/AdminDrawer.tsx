@@ -44,8 +44,8 @@ export function AdminDrawer({ matchId }: AdminDrawerProps) {
 
   return (
     <section
-      className="space-y-4 rounded-2xl border p-4"
-      style={{ background: 'var(--surface)', borderColor: 'var(--accent-border)' }}
+      className="space-y-4 rounded-2xl p-4"
+      style={{ background: 'var(--surface)', boxShadow: 'var(--card-shadow)' }}
       aria-label="Admin simulator controls"
     >
       <div className="flex items-center justify-between">

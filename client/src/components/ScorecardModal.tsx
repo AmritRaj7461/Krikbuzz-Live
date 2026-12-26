@@ -49,8 +49,8 @@ export function ScorecardModal({ open, snapshot, onClose }: ScorecardModalProps)
             exit={{ y: 24, opacity: 0 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="thin-scroll max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border p-4 sm:rounded-2xl sm:p-5"
-            style={{ background: 'var(--surface)', borderColor: 'var(--border-strong)', boxShadow: 'var(--shadow)' }}
+            className="thin-scroll max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl p-4 sm:rounded-2xl sm:p-5"
+            style={{ background: 'var(--surface)', boxShadow: 'var(--shadow)' }}
           >
             {/* Header */}
             <div className="flex items-start justify-between gap-3">
@@ -110,7 +110,7 @@ export function ScorecardModal({ open, snapshot, onClose }: ScorecardModalProps)
                   <h3 className="mb-2 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
                     Batting · {inn.battingTeam}
                   </h3>
-                  <div className="overflow-x-auto rounded-xl border" style={{ borderColor: 'var(--border)' }}>
+                  <div className="overflow-x-auto rounded-2xl" style={{ background: 'var(--surface-elevated)' }}>
                     <table className="w-full text-left text-xs">
                       <thead style={{ background: 'var(--surface-subtle)', color: 'var(--ink-faint)' }}>
                         <tr>
@@ -167,7 +167,7 @@ export function ScorecardModal({ open, snapshot, onClose }: ScorecardModalProps)
                   <h3 className="mb-2 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
                     Bowling · {inn.bowlingTeam}
                   </h3>
-                  <div className="overflow-x-auto rounded-xl border" style={{ borderColor: 'var(--border)' }}>
+                  <div className="overflow-x-auto rounded-2xl" style={{ background: 'var(--surface-elevated)' }}>
                     <table className="w-full text-left text-xs">
                       <thead style={{ background: 'var(--surface-subtle)', color: 'var(--ink-faint)' }}>
                         <tr>

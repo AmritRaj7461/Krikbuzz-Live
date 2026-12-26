@@ -235,8 +235,8 @@ export function App() {
               <div
                 role="tablist"
                 aria-label="Match tools"
-                className="flex gap-1 rounded-xl border p-1"
-                style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+                className="flex gap-1 rounded-2xl p-1.5"
+                style={{ background: 'var(--surface)', boxShadow: 'var(--card-shadow)' }}
               >
                 {railTabs.map((t) => {
                   const active = desktopRailTab === t.key;

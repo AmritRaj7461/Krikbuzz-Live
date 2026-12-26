@@ -161,10 +161,12 @@ export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatP
                   {initialsOf(m.userName)}
                 </div>
                 <div
-                  className="max-w-[82%] rounded-2xl border px-3 py-2 text-xs"
+                  className="max-w-[82%] rounded-2xl px-3 py-2 text-xs"
                   style={{
                     background: isMe ? 'var(--accent-soft)' : 'var(--surface-elevated)',
-                    borderColor: isMe ? 'var(--accent-border)' : 'var(--border)',
+                    boxShadow: isMe
+                      ? 'inset 0 0 0 1px var(--accent-border)'
+                      : 'inset 0 1px 0 rgba(255,255,255,0.05)',
                     borderTopRightRadius: isMe ? '4px' : '16px',
                     borderTopLeftRadius: isMe ? '16px' : '4px',
                   }}

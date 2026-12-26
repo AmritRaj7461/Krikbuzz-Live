@@ -221,11 +221,11 @@ export function AskPanel({ matchId }: AskPanelProps) {
           {history.map((item) => (
             <article
               key={item.id}
-              className="rounded-xl border border-l-4 p-3.5"
+              className="rounded-2xl border-l-4 p-3.5"
               style={{
                 background: item.refused ? 'var(--surface-subtle)' : 'var(--accent-soft)',
-                borderColor: item.refused ? 'var(--border)' : 'var(--accent-border)',
                 borderLeftColor: item.refused ? 'var(--ink-faint)' : 'var(--accent)',
+                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05)',
               }}
             >
               <div className="flex items-start justify-between gap-2">
