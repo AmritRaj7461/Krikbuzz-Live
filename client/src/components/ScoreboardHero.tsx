@@ -84,55 +84,57 @@ export function ScoreboardHero({ match, scoreboard, loading, flash, lastSeq }: S
           </div>
         </div>
 
-        {/* Primary Score Row */}
-        <div className="mt-1.5 flex items-end justify-between gap-3">
+        {/* Primary Score Row — zero overlap mathematically even at 320px with big 3-digit values */}
+        <div className="mt-1.5 flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
           <div className="min-w-0">
             <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-[#DCE0DC]">
               {sb?.battingTeam ?? match?.teamA.name ?? 'Batting'}
               {sb?.firstInningsScore && (
-                <span className="ml-1.5 font-normal normal-case text-[#B8C4CE]">
+                <span className="ml-1.5 hidden font-normal normal-case text-[#B8C4CE] sm:inline">
                   vs {sb.firstInningsScore.team} {sb.firstInningsScore.runs}/{sb.firstInningsScore.wickets}
                 </span>
               )}
             </p>
-            <div className="mt-0.5 flex items-baseline gap-2">
+            <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
               <motion.span
                 key={`${sb?.runs ?? 0}-${sb?.wickets ?? 0}`}
                 initial={{ y: 5, opacity: 0.4 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ duration: 0.16 }}
-                className="font-display font-mono-num text-[34px] font-extrabold leading-none text-[#F7F6F0] sm:text-[42px]"
+                className="shrink-0 whitespace-nowrap font-display font-mono-num text-[32px] font-extrabold leading-none text-[#F7F6F0] sm:text-[42px]"
               >
                 {sb?.runs ?? 0}/{sb?.wickets ?? 0}
               </motion.span>
-              <span className="font-mono-num text-sm font-semibold text-[#D4DCE3] sm:text-base">
+              <span className="shrink-0 whitespace-nowrap font-mono-num text-sm font-semibold text-[#D4DCE3] sm:text-base">
                 ({sb?.overs ?? '0.0'})
               </span>
             </div>
           </div>
 
-          {/* Rates & Chase Strip */}
-          <div className="flex shrink-0 items-center gap-3 text-right sm:gap-4">
-            <div>
-              <div className="text-[9px] font-bold uppercase tracking-wider text-[#B8C4CE]">CRR</div>
-              <div className="font-mono-num text-sm font-bold text-[#F7F6F0] sm:text-base">
+          {/* Rates & Chase Strip — own clean line on mobile, right-aligned on sm+ */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:shrink-0 sm:justify-end sm:text-right">
+            <div className="flex items-baseline gap-1 sm:block">
+              <span className="text-[9.5px] font-bold uppercase tracking-wider text-[#B8C4CE]">CRR</span>
+              <span className="font-mono-num text-xs font-bold text-[#F7F6F0] sm:block sm:text-base">
                 {sb ? sb.runRate.toFixed(2) : '0.00'}
-              </div>
+              </span>
             </div>
             {sb?.target !== null && sb?.target !== undefined && (
               <>
-                <div>
-                  <div className="text-[9px] font-bold uppercase tracking-wider text-[#B8C4CE]">TGT</div>
-                  <div className="font-mono-num text-sm font-bold text-[#F7F6F0] sm:text-base">{sb.target}</div>
+                <div className="flex items-baseline gap-1 sm:block">
+                  <span className="text-[9.5px] font-bold uppercase tracking-wider text-[#B8C4CE]">TGT</span>
+                  <span className="font-mono-num text-xs font-bold text-[#F7F6F0] sm:block sm:text-base">
+                    {sb.target}
+                  </span>
                 </div>
-                <div>
-                  <div className="text-[9px] font-bold uppercase tracking-wider text-[#B8C4CE]">RRR</div>
-                  <div
-                    className="font-mono-num text-sm font-bold sm:text-base"
+                <div className="flex items-baseline gap-1 sm:block">
+                  <span className="text-[9.5px] font-bold uppercase tracking-wider text-[#B8C4CE]">RRR</span>
+                  <span
+                    className="font-mono-num text-xs font-bold sm:block sm:text-base"
                     style={{ color: 'var(--hero-accent)' }}
                   >
                     {sb.requiredRate !== null ? sb.requiredRate.toFixed(2) : '—'}
-                  </div>
+                  </span>
                 </div>
               </>
             )}

@@ -13,7 +13,7 @@ interface ChatPanelProps {
   onSent: (msg: ChatMessage) => void;
 }
 
-const QUICK_CHANTS = ['What a shot! 🔥', 'Huge wicket! 😱', 'Come on! 💪', 'Six incoming!'];
+const QUICK_CHANTS = ['Shot! 🔥', 'Wicket! 😱', 'Come on!', 'Six! 🚀'];
 const AVATAR_COLORS = ['#FFC928', '#34D399', '#38BDF8', '#FB923C', '#A78BFA', '#F472B6'];
 
 function avatarColor(name: string): string {
@@ -232,15 +232,15 @@ export function ChatPanel({ matchId, messages, user, onOpenAuth, onSent }: ChatP
         </div>
       )}
 
-      {/* Quick Chant Chips */}
-      <div className="flex flex-wrap items-center gap-1.5 px-2.5 pt-2">
+      {/* Quick Chant Chips — strictly single compact row */}
+      <div className="thin-scroll flex flex-nowrap items-center gap-1.5 overflow-x-auto px-2.5 pt-2">
         {QUICK_CHANTS.map((chant) => (
           <button
             key={chant}
             type="button"
             disabled={sending}
             onClick={() => void sendMessage(chant)}
-            className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition hover:brightness-95 disabled:opacity-50"
+            className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold transition hover:brightness-95 disabled:opacity-50"
             style={{
               background: 'var(--surface-elevated)',
               color: 'var(--ink)',
