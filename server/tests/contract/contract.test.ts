@@ -195,46 +195,60 @@ describe('Required API & WebSocket Contract', () => {
       body: JSON.stringify({ action: 'stop' }),
     });
 
-    const state = await jsonReq('/api/matches/demo/state');
-    const sb = (state.body.snapshot as { scoreboard: { innings: number; nextPredictableOver: number; currentOverNumber: number } }).scoreboard;
+    try {
+      const state = await jsonReq('/api/matches/demo/state');
+      const sb = (state.body.snapshot as {
+        scoreboard: {
+          innings: number;
+          nextPredictableOver: number;
+          currentOverNumber: number;
+          currentOverStarted: boolean;
+        };
+      }).scoreboard;
 
-    // Attempting to predict already-started current over must return 409
-    const locked = await jsonReq('/api/matches/demo/predictions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${fanToken}` },
-      body: JSON.stringify({ innings: sb.innings, over: sb.currentOverNumber, bucket: '6-10' }),
-    });
-    assert.equal(locked.status, 409);
+      // Attempting to predict a started/completed over must return 409
+      const lockedOver = sb.currentOverStarted
+        ? sb.currentOverNumber
+        : Math.max(1, sb.currentOverNumber - 1);
+      if (sb.currentOverStarted || sb.currentOverNumber > 1) {
+        const locked = await jsonReq('/api/matches/demo/predictions', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${fanToken}` },
+          body: JSON.stringify({ innings: sb.innings, over: lockedOver, bucket: '6-10' }),
+        });
+        assert.equal(locked.status, 409);
+      }
 
-    // Valid prediction on next open over
-    const openOver = sb.nextPredictableOver;
-    if (openOver <= 20) {
-      const ok = await jsonReq('/api/matches/demo/predictions', {
+      // Valid prediction on next open over
+      const openOver = sb.nextPredictableOver;
+      if (openOver <= 20) {
+        const ok = await jsonReq('/api/matches/demo/predictions', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${fanToken}` },
+          body: JSON.stringify({ innings: sb.innings, over: openOver, bucket: '6-10' }),
+        });
+        assert.equal(ok.status, 201);
+
+        // Duplicate prediction must return 409
+        const dup = await jsonReq('/api/matches/demo/predictions', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${fanToken}` },
+          body: JSON.stringify({ innings: sb.innings, over: openOver, bucket: '11+' }),
+        });
+        assert.equal(dup.status, 409);
+      }
+
+      const lb = await jsonReq('/api/matches/demo/leaderboard');
+      assert.equal(lb.status, 200);
+      assert.ok(Array.isArray(lb.body.leaderboard));
+    } finally {
+      // Always resume simulator even if an assertion fails
+      await jsonReq('/api/matches/demo/simulate', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${fanToken}` },
-        body: JSON.stringify({ innings: sb.innings, over: openOver, bucket: '6-10' }),
+        headers: { Authorization: `Bearer ${adminToken}` },
+        body: JSON.stringify({ action: 'start' }),
       });
-      assert.equal(ok.status, 201);
-
-      // Duplicate prediction must return 409
-      const dup = await jsonReq('/api/matches/demo/predictions', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${fanToken}` },
-        body: JSON.stringify({ innings: sb.innings, over: openOver, bucket: '11+' }),
-      });
-      assert.equal(dup.status, 409);
     }
-
-    const lb = await jsonReq('/api/matches/demo/leaderboard');
-    assert.equal(lb.status, 200);
-    assert.ok(Array.isArray(lb.body.leaderboard));
-
-    // Resume simulator
-    await jsonReq('/api/matches/demo/simulate', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${adminToken}` },
-      body: JSON.stringify({ action: 'start' }),
-    });
   });
 
   it('Fan chat blocks abuse (HTTP 422) and enforces 5 msgs / 10s rate limit (HTTP 429)', async () => {
