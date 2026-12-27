@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { api } from '../lib/api';
+import { apiUrl } from '../lib/env';
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -46,7 +47,7 @@ export function usePushAlerts(matchId: string, vapidPublicKey?: string) {
         try {
           const key =
             vapidPublicKey ||
-            (await fetch('/api/push/vapid-key')
+            (await fetch(apiUrl('/api/push/vapid-key'))
               .then((r) => r.json())
               .then((d: { publicKey?: string }) => d.publicKey || '')
               .catch(() => ''));

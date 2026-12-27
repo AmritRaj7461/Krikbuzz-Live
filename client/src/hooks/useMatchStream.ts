@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
+import { getWsUrl } from '../lib/env';
 import {
   getStoredLastSeq,
   loadOfflineScorecard,
@@ -206,9 +207,8 @@ export function useMatchStream(
         return;
       }
 
-      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const since = lastSeqRef.current;
-      const wsUrl = `${proto}//${window.location.host}/ws?matchId=${encodeURIComponent(matchId)}&since=${since}`;
+      const wsUrl = getWsUrl(matchId, since);
       const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
 

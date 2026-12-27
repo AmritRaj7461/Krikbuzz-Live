@@ -9,6 +9,7 @@ import type {
   PredictionRecord,
   User,
 } from '../types';
+import { apiUrl } from './env';
 import { getStoredToken } from './storage';
 
 export class ApiError extends Error {
@@ -34,7 +35,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const res = await fetch(path, { ...init, headers });
+  const res = await fetch(apiUrl(path), { ...init, headers });
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) {
     throw new ApiError(
