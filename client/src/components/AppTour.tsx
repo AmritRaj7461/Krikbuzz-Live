@@ -8,6 +8,7 @@ import {
   Sparkles,
   Target,
   TrendingUp,
+  User,
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -93,12 +94,24 @@ const STEPS: TourStep[] = [
     target: 'bell',
     pad: 6,
     radius: 999,
-    kicker: 'Step 6 · Alerts & Popups',
+    kicker: 'Step 6 · Wicket Alerts',
     title: 'Never Miss a Wicket',
     description:
-      'Tap this bell icon for instant wicket push alerts while away. Closing (×) a SIX/WICKET popup pauses celebratory popups for this session — re-enable anytime in your profile menu.',
-    highlights: ['Live push alerts on every wicket', '× pauses ball popups · toggle in Profile'],
+      'Tap this bell icon to enable instant wicket push notifications so you catch big moments even while away from the tab.',
+    highlights: ['Live push alerts on every wicket', 'Mute anytime with one tap'],
     icon: <Bell className="h-4 w-4" />,
+  },
+  {
+    tab: 'live',
+    target: 'profile',
+    pad: 5,
+    radius: 999,
+    kicker: 'Step 7 · Profile & Popups',
+    title: 'Popups, Tour & Account',
+    description:
+      'Closing (×) a SIX or WICKET popup pauses celebratory popups for this session. Open your profile menu to toggle Match popups, replay this tour, or sign out.',
+    highlights: ['Match popups: On / Paused toggle', 'Replay App tour anytime'],
+    icon: <User className="h-4 w-4" />,
   },
 ];
 

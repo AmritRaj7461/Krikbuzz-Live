@@ -40,7 +40,7 @@ export function ProfileMenu({
   }, [menuOpen]);
 
   return (
-    <div ref={menuRef} className="relative shrink-0">
+    <div ref={menuRef} data-tour="profile" className="relative shrink-0">
       <button
         type="button"
         onClick={() => setMenuOpen((o) => !o)}
