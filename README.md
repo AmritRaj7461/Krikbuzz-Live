@@ -2,6 +2,10 @@
 
 A real-time, mobile-first cricket match centre engineered for **sub-second WebSocket fan-out**, **gap-free reconnect replay**, **grounded AI commentary & Q&A**, **over-by-over predictions**, and **AI-moderated live fan chat**.
 
+- **Live App:** https://krikbuzz-live-amrit.vercel.app
+- **Backend API:** https://krikbuzz-live-4vmc.onrender.com/api/health
+- **Repository:** https://github.com/AmritRaj7461/Krikbuzz-Live
+
 ---
 
 ## Core Capabilities
@@ -14,7 +18,7 @@ A real-time, mobile-first cricket match centre engineered for **sub-second WebSo
 | **M4 · Predictions & Leaderboard** | ✅ | Predict next over runs (`0-5`, `6-10`, `11+`). Locked when the over starts (`409`), DB `UNIQUE` blocks double picks (`409`), idempotent transactional scoring (`10` exact / `3` adjacent / `0` miss), live Top-3 podium leaderboard. |
 | **M5 · Fan Chat** | ✅ | Realtime match chat, Redis ZSET sliding-window rate limit (**5 messages / 10s** → `429`), normalized pre-filter + LLM moderation blocking abuse (**HTTP `422`**). |
 | **M6 · Grounded AI (Gemini 2.5 Flash)** | ✅ | Non-blocking async commentary per delivery (`thinkingBudget: 0`), **Pitch Insights** Q&A grounded against computed match snapshot, out-of-scope refusal, and post-generation numeric verifier so stats are never invented. |
-| **M7 · Product Quality & UX** | ✅ | Mobile-first PWA with 3 true 60-30-10 themes (*Graphite*, *India Day*, *Teal Lime*), floating pill header/nav, illustrated broadcast `LiveToast`, 2-stage **LivePitch** wagon-wheel (`Wheel`/`Single`), 6-step spotlight **AppTour**, skeleton/empty/error states, `aria-live`, keyboard shortcuts (`1`/`2`/`3`, `Escape`, arrows), and `prefers-reduced-motion`. |
+| **M7 · Product Quality & UX** | ✅ | Mobile-first PWA with 3 true 60-30-10 themes (*Graphite*, *India Day*, *Teal Lime*), floating pill header/nav, illustrated broadcast `LiveToast` (session snooze on `×` + Profile toggle), 2-stage **LivePitch** wagon-wheel (`Wheel`/`Single`), 6-step spotlight **AppTour**, skeleton/empty/error states, `aria-live`, keyboard shortcuts (`1`/`2`/`3`, `Escape`, arrows), and `prefers-reduced-motion`. |
 | **G1 · Multi-Instance Scaling** | ✅ | 2 stateless API/WS instances synced via **Redis Pub/Sub** with leader election for the demo simulator (`docker compose --profile full up --build`). |
 | **G2 · AI Innings Summary** | ✅ | Automatic summary with 3 grounded highlights when each innings completes. |
 | **Bonus Features** | ✅ | Persistent shared-VAPID **Web Push** wicket alerts (with arrival/return bell-ring nudge), **offline PWA scorecard** (`sw.js` `v2` + cached state), and **debounced Voice Ask** (`1.4s` silence debounce + live interim preview). |

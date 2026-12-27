@@ -93,11 +93,11 @@ const STEPS: TourStep[] = [
     target: 'bell',
     pad: 6,
     radius: 999,
-    kicker: 'Step 6 · Wicket Alerts',
+    kicker: 'Step 6 · Alerts & Popups',
     title: 'Never Miss a Wicket',
     description:
-      'Tap this bell icon to enable instant wicket push notifications so you catch big moments even while away from the tab.',
-    highlights: ['Live alerts on every wicket', 'Mute anytime with one tap'],
+      'Tap this bell icon for instant wicket push alerts while away. Closing (×) a SIX/WICKET popup pauses celebratory popups for this session — re-enable anytime in your profile menu.',
+    highlights: ['Live push alerts on every wicket', '× pauses ball popups · toggle in Profile'],
     icon: <Bell className="h-4 w-4" />,
   },
 ];
