@@ -124,7 +124,28 @@ See [docs/API.md](docs/API.md) for full request/response schemas and status code
 | `POST /api/matches/:id/ask` | Optional | Grounded **Pitch Insights** Q&A + honest refusals |
 | `POST /api/matches/:id/simulate` | **Admin only** | Step, start, stop, or reset demo match (`401`/`403`/`200`) |
 
-**Default dev admin** *(override via `.env`)*: `admin@krikbuzz.live` / `AdminCricket!2026`.
+## Test Logins
+
+- **Admin (seeded automatically on startup, override via `.env`):**
+  - Email: `admin@krikbuzz.live`
+  - Password: `AdminCricket!2026`
+  - Unlocks the **Admin** simulation panel (`/api/matches/demo/simulate`).
+- **Fan account:** Sign up directly in the app (`POST /api/auth/signup`) with any email/password — the server always enforces `role: "fan"`.
+
+---
+
+## AI Usage Log
+
+This project uses AI transparently in two places:
+
+1. **Development assistance:** Built with **Google Antigravity** (agentic coding assistant) for architecture planning, full-stack scaffolding, iterative UI/UX polish, test authoring, refactoring (`TopBar`, `PredictPanel`, `LivePitch`, `MatchPulse`, `BallFeed` modularization + `React.lazy` code-splitting), and documentation. All code, API contracts, database constraints, and visual states were verified with live unit, contract, 50-client WS load tests, and real browser QA.
+2. **Runtime AI features (`Gemini 2.5 Flash`):**
+   - One-line asynchronous ball commentary (`server/src/ai/commentary.ts`) — strictly non-blocking, grounded in ball JSON only.
+   - **Pitch Insights** match Q&A (`server/src/ai/ask.ts`) — closed-world snapshot prompt + out-of-scope pre-guard + post-generation numeric verifier (`verifyAnswerNumbers()`).
+   - Fan chat moderation (`server/src/ai/moderation.ts`) — fast local pre-filter followed by LLM safety classifier (`HTTP 422`).
+   - End-of-innings summary with 3 highlights (`server/src/ai/summary.ts`).
+   - Deterministic fallback ensures zero downtime and zero fabricated stats if the LLM is unconfigured or slow.
+3. **Visual asset:** `client/public/stadium-banner.jpg` generated via image-generation tooling for the scoreboard hero & splash backdrop.
 
 ---
 

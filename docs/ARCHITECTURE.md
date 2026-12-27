@@ -111,3 +111,122 @@ Both live ball commentary and **Pitch Insights** (`POST /api/matches/:id/ask`) s
 - **Offline PWA & caching:** [sw.js](../client/public/sw.js) (`krikbuzz-live-v2`) uses network-first for HTML & match state APIs (caching the latest scorecard for offline fans) and cache-first for static assets. In Vite dev mode, [main.tsx](../client/src/main.tsx) automatically unregisters stale service workers so HMR is always fresh.
 - **Voice Ask debouncing:** [useVoiceAsk.ts](../client/src/hooks/useVoiceAsk.ts) runs `continuous = true` + `interimResults = true` with a **`1.4s` silence debounce** and `submittedRef` single-submit guard so natural pauses between words never trigger partial or duplicate API calls.
 - **Design token system:** [tokens.css](../client/src/styles/tokens.css) implements true 60-30-10 palettes (*Graphite*, *India Day*, *Teal Lime*) with dedicated `--control-bg` / `--control-shadow` elevation tokens and brand-locked `KB` mark & red `LIVE` indicator.
+
+---
+
+## 7. Data Model (PostgreSQL 16)
+
+Defined in [schema.sql](../server/src/db/schema.sql) and applied automatically on startup via `runMigrations()`.
+
+```mermaid
+erDiagram
+    USERS ||--o{ PREDICTIONS : submits
+    USERS ||--o{ CHAT_MESSAGES : sends
+    USERS ||--o{ MODERATION_EVENTS : triggers
+    USERS ||--o{ PUSH_SUBSCRIPTIONS : registers
+    MATCHES ||--o{ BALLS : records
+    MATCHES ||--o{ PREDICTIONS : tracks
+    MATCHES ||--o{ CHAT_MESSAGES : hosts
+    MATCHES ||--o{ MODERATION_EVENTS : logs
+    MATCHES ||--o{ INNINGS_SUMMARIES : generates
+    MATCHES ||--o{ PUSH_SUBSCRIPTIONS : notifies
+
+    USERS {
+        uuid id PK
+        text email UK
+        text password_hash
+        text name
+        text role "fan | admin"
+        timestamptz created_at
+    }
+    MATCHES {
+        text id PK
+        text title
+        text status "upcoming | live | innings_break | completed"
+        int current_innings
+        int last_seq "monotonic, never resets"
+        int cycle
+        int target
+        boolean simulator_running
+    }
+    BALLS {
+        bigserial id PK
+        text match_id FK
+        int seq "UNIQUE(match_id, seq)"
+        int cycle
+        int innings
+        int over_number
+        int ball_in_over
+        boolean is_legal
+        int runs
+        int extras
+        int total_runs
+        boolean wicket
+        jsonb scoreboard_json
+        text commentary
+    }
+    PREDICTIONS {
+        bigserial id PK
+        text match_id FK
+        uuid user_id FK
+        int cycle
+        int innings
+        int over_number
+        text bucket "0-5 | 6-10 | 11+"
+        int actual_runs
+        int points "10 | 3 | 0"
+        timestamptz scored_at
+    }
+    CHAT_MESSAGES {
+        bigserial id PK
+        text match_id FK
+        uuid user_id FK
+        text user_name
+        text text
+        timestamptz created_at
+    }
+    MODERATION_EVENTS {
+        bigserial id PK
+        text match_id FK
+        uuid user_id FK
+        text reason
+        text source
+        text snippet
+    }
+    INNINGS_SUMMARIES {
+        bigserial id PK
+        text match_id FK
+        int cycle
+        int innings
+        text summary
+        jsonb highlights
+    }
+    PUSH_SUBSCRIPTIONS {
+        bigserial id PK
+        text match_id FK
+        uuid user_id FK
+        text endpoint UK
+        jsonb keys_json
+    }
+```
+
+### Critical Integrity Constraints & Indexes
+- `balls`: **`UNIQUE (match_id, seq)`** + index `(match_id, seq ASC)` for fast `?since=<seq>` and `?before=<seq>` scans.
+- `predictions`: **`UNIQUE (match_id, cycle, user_id, innings, over_number)`** prevents double picks atomically; partial index `WHERE scored_at IS NULL` speeds up over-end scoring.
+- `innings_summaries`: **`UNIQUE (match_id, cycle, innings)`** guarantees one summary per innings per loop.
+- `push_subscriptions`: **`UNIQUE (endpoint)`** deduplicates browser push endpoints; stale `404`/`410` endpoints are pruned automatically.
+
+---
+
+## 8. Key Engineering Trade-offs
+
+| Decision | Chosen | Alternative Considered | Rationale |
+|---|---|---|---|
+| **WebSocket library** | Native `ws` | Socket.IO | Lighter frame overhead, direct control over the `BUFFERING → REPLAY → DRAIN → LIVE` state machine, exact required `/ws?matchId&since` contract. |
+| **Multi-instance event bus** | Redis Pub/Sub (with in-process fallback) | Kafka / NATS | Low ops footprint for 2–20 instances with sub-10ms fan-out; cleanly falls back in-process on single-node Free tier when `REDIS_URL` is unset. |
+| **Sequence persistence** | Atomic Postgres `last_seq` increment | Redis counter / UUIDs | Zero drift between `balls` rows and cursor even across restarts or demo cycle loops; replay reads exact DB history. |
+| **AI grounding** | Closed-world snapshot + numeric verifier + deterministic fallback | Raw LLM prompt | Guarantees zero fabricated statistics and keeps the live feed moving even when the LLM is slow, rate-limited, or unconfigured. |
+| **Password hashing** | Node built-in `crypto.scrypt` | `bcrypt` native addon | Zero native C++ build fragility across Alpine/Linux/Render containers while remaining memory-hard and salted. |
+| **Popup dismissal UX** | Session snooze on `×` + Profile toggle | Permanent mute or dismiss-only | Stops repeated `2.5s` toast spam during a hectic over without permanently hiding alerts on future visits. |
+| **Hosting topology** | Split deploy (Vercel client + Render API) | Single serverless host | Vercel provides global HTTPS/CDN for PWA & Web Push, while Render holds persistent WebSockets and the continuous simulator loop. |
+| **Shared TS types** | Separate `server/` & `client/` types | npm workspaces `packages/shared/` | Keeps MVP setup and independent Render/Vercel builds simple; documented as a clean next step once a second client exists. |
