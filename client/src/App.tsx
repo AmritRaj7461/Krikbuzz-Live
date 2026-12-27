@@ -208,6 +208,8 @@ export function App() {
           onOpenAuth={() => setAuthOpen(true)}
           onLogout={handleLogout}
           onOpenTour={openTour}
+          ballPopupsMuted={stream.ballPopupsMuted}
+          onToggleBallPopups={stream.toggleBallPopupsMuted}
           ready={!showSplash && !tourOpen}
         />
 

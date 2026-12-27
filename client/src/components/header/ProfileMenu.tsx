@@ -1,4 +1,4 @@
-import { ChevronDown, HelpCircle, LogOut, ShieldCheck } from 'lucide-react';
+import { Bell, BellOff, ChevronDown, HelpCircle, LogOut, ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { initialsOf } from '../../lib/format';
 import type { User } from '../../types';
@@ -7,9 +7,17 @@ interface ProfileMenuProps {
   user: User;
   onLogout: () => void;
   onOpenTour?: () => void;
+  ballPopupsMuted?: boolean;
+  onToggleBallPopups?: () => void;
 }
 
-export function ProfileMenu({ user, onLogout, onOpenTour }: ProfileMenuProps) {
+export function ProfileMenu({
+  user,
+  onLogout,
+  onOpenTour,
+  ballPopupsMuted = false,
+  onToggleBallPopups,
+}: ProfileMenuProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
@@ -87,6 +95,35 @@ export function ProfileMenu({ user, onLogout, onOpenTour }: ProfileMenuProps) {
               {user.email}
             </p>
           </div>
+
+          {onToggleBallPopups && (
+            <button
+              type="button"
+              role="menuitemcheckbox"
+              aria-checked={!ballPopupsMuted}
+              onClick={onToggleBallPopups}
+              className="mt-1 flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-bold transition hover:brightness-110"
+              style={{ color: 'var(--ink)' }}
+            >
+              <span className="inline-flex items-center gap-2">
+                {ballPopupsMuted ? (
+                  <BellOff className="h-3.5 w-3.5" style={{ color: 'var(--ink-faint)' }} />
+                ) : (
+                  <Bell className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                )}
+                Match popups
+              </span>
+              <span
+                className="rounded-full px-2 py-0.5 font-mono-num text-[9.5px] font-extrabold uppercase tracking-wider"
+                style={{
+                  background: ballPopupsMuted ? 'var(--surface-subtle)' : 'var(--accent-soft)',
+                  color: ballPopupsMuted ? 'var(--ink-faint)' : 'var(--accent)',
+                }}
+              >
+                {ballPopupsMuted ? 'Paused' : 'On'}
+              </span>
+            </button>
+          )}
 
           {onOpenTour && (
             <button

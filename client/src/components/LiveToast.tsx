@@ -4,7 +4,7 @@ import type { ToastNotice } from '../hooks/useMatchStream';
 
 interface LiveToastProps {
   toast: ToastNotice | null;
-  onDismiss: () => void;
+  onDismiss: (muteBallPopups?: boolean) => void;
 }
 
 const TOAST_THEME = {
@@ -212,8 +212,19 @@ export function LiveToast({ toast, onDismiss }: LiveToastProps) {
               <div className="flex shrink-0 flex-col items-end gap-1">
                 <button
                   type="button"
-                  onClick={onDismiss}
-                  aria-label="Dismiss notification"
+                  onClick={() =>
+                    onDismiss(toast.kind === 'six' || toast.kind === 'wicket')
+                  }
+                  title={
+                    toast.kind === 'six' || toast.kind === 'wicket'
+                      ? 'Close and pause match popups for this session'
+                      : 'Dismiss notification'
+                  }
+                  aria-label={
+                    toast.kind === 'six' || toast.kind === 'wicket'
+                      ? 'Close and pause match popups for this session'
+                      : 'Dismiss notification'
+                  }
                   className="-mr-1 -mt-1 rounded-full p-1 text-white/60 transition hover:bg-white/10 hover:text-white"
                 >
                   <X className="h-3.5 w-3.5" />

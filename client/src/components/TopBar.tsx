@@ -17,6 +17,8 @@ interface TopBarProps {
   onOpenAuth: () => void;
   onLogout: () => void;
   onOpenTour?: () => void;
+  ballPopupsMuted?: boolean;
+  onToggleBallPopups?: () => void;
   ready?: boolean;
 }
 
@@ -39,6 +41,8 @@ export function TopBar({
   onOpenAuth,
   onLogout,
   onOpenTour,
+  ballPopupsMuted,
+  onToggleBallPopups,
   ready = true,
 }: TopBarProps) {
   return (
@@ -155,7 +159,13 @@ export function TopBar({
           />
 
           {user ? (
-            <ProfileMenu user={user} onLogout={onLogout} onOpenTour={onOpenTour} />
+            <ProfileMenu
+              user={user}
+              onLogout={onLogout}
+              onOpenTour={onOpenTour}
+              ballPopupsMuted={ballPopupsMuted}
+              onToggleBallPopups={onToggleBallPopups}
+            />
           ) : (
             <button
               type="button"

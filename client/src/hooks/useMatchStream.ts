@@ -17,6 +17,8 @@ import type {
   Scoreboard,
 } from '../types';
 
+const POPUPS_MUTED_KEY = 'krikbuzz_popups_muted_v1';
+
 export type ConnectionState = 'connecting' | 'live' | 'reconnecting' | 'offline';
 
 export interface ToastNotice {
@@ -49,6 +51,13 @@ export function useMatchStream(
   const [isOfflineCache, setIsOfflineCache] = useState(false);
   const [lastEventFlash, setLastEventFlash] = useState<'wicket' | 'six' | 'four' | null>(null);
   const [toast, setToast] = useState<ToastNotice | null>(null);
+  const [ballPopupsMuted, setBallPopupsMuted] = useState<boolean>(() => {
+    try {
+      return window.sessionStorage.getItem(POPUPS_MUTED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
 
   const lastSeqRef = useRef<number>(getStoredLastSeq(matchId));
   const oldestSeqRef = useRef<number | null>(null);
@@ -61,6 +70,26 @@ export function useMatchStream(
   const mountedRef = useRef<boolean>(true);
   const wicketAlertRef = useRef(onWicketAlert);
   wicketAlertRef.current = onWicketAlert;
+  const ballPopupsMutedRef = useRef(ballPopupsMuted);
+  ballPopupsMutedRef.current = ballPopupsMuted;
+
+  const setPopupsMuted = useCallback((muted: boolean) => {
+    ballPopupsMutedRef.current = muted;
+    setBallPopupsMuted(muted);
+    try {
+      if (muted) {
+        window.sessionStorage.setItem(POPUPS_MUTED_KEY, '1');
+      } else {
+        window.sessionStorage.removeItem(POPUPS_MUTED_KEY);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const toggleBallPopupsMuted = useCallback(() => {
+    setPopupsMuted(!ballPopupsMutedRef.current);
+  }, [setPopupsMuted]);
 
   const pushToast = useCallback((notice: Omit<ToastNotice, 'id'>) => {
     setToast({ ...notice, id: Date.now() });
@@ -68,13 +97,19 @@ export function useMatchStream(
     toastTimerRef.current = window.setTimeout(() => setToast(null), 4200);
   }, []);
 
-  const dismissToast = useCallback(() => {
-    if (toastTimerRef.current) {
-      window.clearTimeout(toastTimerRef.current);
-      toastTimerRef.current = null;
-    }
-    setToast(null);
-  }, []);
+  const dismissToast = useCallback(
+    (muteBallPopups = false) => {
+      if (toastTimerRef.current) {
+        window.clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = null;
+      }
+      setToast(null);
+      if (muteBallPopups) {
+        setPopupsMuted(true);
+      }
+    },
+    [setPopupsMuted],
+  );
 
   const triggerFlash = useCallback((kind: 'wicket' | 'six' | 'four') => {
     setLastEventFlash(kind);
@@ -179,15 +214,19 @@ export function useMatchStream(
           triggerFlash('wicket');
           const title = `WICKET! ${ball.battingTeam} ${ball.scoreboard.runs}/${ball.scoreboard.wickets}`;
           const body = `${ball.batter} ${ball.wicketType ?? 'out'} b ${ball.bowler}`;
-          pushToast({ kind: 'wicket', title, body });
+          if (!ballPopupsMutedRef.current) {
+            pushToast({ kind: 'wicket', title, body });
+          }
           wicketAlertRef.current?.(title, body);
         } else if (ball.runs === 6) {
           triggerFlash('six');
-          pushToast({
-            kind: 'six',
-            title: `SIX! ${ball.batter}`,
-            body: `${ball.battingTeam} reach ${ball.scoreboard.runs}/${ball.scoreboard.wickets}`,
-          });
+          if (!ballPopupsMutedRef.current) {
+            pushToast({
+              kind: 'six',
+              title: `SIX! ${ball.batter}`,
+              body: `${ball.battingTeam} reach ${ball.scoreboard.runs}/${ball.scoreboard.wickets}`,
+            });
+          }
         } else if (ball.runs === 4) {
           triggerFlash('four');
         }
@@ -415,6 +454,8 @@ export function useMatchStream(
     lastEventFlash,
     toast,
     dismissToast,
+    ballPopupsMuted,
+    toggleBallPopupsMuted,
     lastSeq: lastSeqRef.current,
     retry: hydrateFromServer,
     refreshSnapshot,
