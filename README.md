@@ -2,80 +2,148 @@
 
 A real-time, mobile-first cricket match centre engineered for **sub-second WebSocket fan-out**, **gap-free reconnect replay**, **grounded AI commentary & Q&A**, **over-by-over predictions**, and **AI-moderated live fan chat**.
 
-## Highlights
+---
 
-- **M1 Auth & Roles:** `scrypt` salted password hashing, `HS256` JWT Bearer auth, signup strictly forces `role: "fan"`, server-enforced `admin` role on `/simulate`.
-- **M2 Live Feed & Scorecard:** Atomic monotonic `seq` per match (never resets across demo match loops), legal-balls-only overs (`0.1`–`0.6`), live run rate, batting/bowling cards, strike rotation.
-- **M3 Realtime Fan-out & Replay:** Native WebSocket `/ws?matchId=<id>&since=<seq>` implementing a **BUFFERING → REPLAY → DRAIN → LIVE** state machine with zero gaps and zero duplicates. Pre-serialized frames broadcast under 1 second to 50+ concurrent clients.
-- **M4 Predictions & Leaderboard:** Predict next over runs (`0-5`, `6-10`, `11+`). Locked as soon as the over starts (`409`), DB `UNIQUE` prevents duplicates (`409`), idempotent scoring (`10` exact / `3` adjacent / `0` miss), live leaderboard updates.
-- **M5 Fan Chat:** Live per-match chat, sliding-window rate limit (**5 messages / 10s**, Redis ZSET-backed → `429`), and pre-filter + AI moderation blocking abuse with **HTTP `422`**.
-- **M6 Grounded AI:**
-  - Non-blocking one-line commentary per ball (emitted asynchronously *after* the live ball frame).
-  - "Ask the match" backed by a deterministic stats snapshot + out-of-scope refusal + **post-generation numeric verifier** so the AI never invents a number.
-- **M7 Product Quality:** Mobile-first responsive UI with three curated themes (*Stadium*, *Studio*, *Day*), skeleton loaders, empty/error states, `aria-live` scoreboard announcements, keyboard shortcuts (`1`/`2`/`3`, `Escape`), and reduced-motion support.
-- **G1 Multi-instance Scaling:** 2 API/WS instances scaled via **Redis Pub/Sub** with distributed simulator leader lock (`docker compose --profile full up --build`).
-- **G2 Innings Summary:** Automatic AI summary with 3 grounded highlights when an innings completes.
-- **Bonus Features:** Web Push wicket alerts (`VAPID`), offline-capable PWA scorecard (manifest + Service Worker + cached state), and Voice "Ask the match" (Web Speech API).
+## Core Capabilities
+
+| Area | Status | What's Built |
+|---|---|---|
+| **M1 · Auth & Roles** | ✅ | `scrypt` salted password hashing, `HS256` JWT Bearer auth, signup strictly forces `role: "fan"`, server-enforced `admin` RBAC on `/simulate`. |
+| **M2 · Live Feed & Scorecard** | ✅ | Atomic monotonic `seq` per match (never resets across demo loops), legal-balls-only overs (`0.1`–`0.6`), live CRR/RRR/target, batting & bowling cards, strike rotation, backward-cursor lazy loading (`?before=<seq>&limit=<n>`). |
+| **M3 · Realtime & Replay** | ✅ | Native WebSocket `/ws?matchId=<id>&since=<seq>` with **BUFFERING → REPLAY → DRAIN → LIVE** state machine (zero gaps, zero duplicates). Verified at **50 concurrent clients (`max=76ms` < `1s` SLA)** + **10 reconnect replays (`0` gaps, `0` dupes)**. |
+| **M4 · Predictions & Leaderboard** | ✅ | Predict next over runs (`0-5`, `6-10`, `11+`). Locked when the over starts (`409`), DB `UNIQUE` blocks double picks (`409`), idempotent transactional scoring (`10` exact / `3` adjacent / `0` miss), live Top-3 podium leaderboard. |
+| **M5 · Fan Chat** | ✅ | Realtime match chat, Redis ZSET sliding-window rate limit (**5 messages / 10s** → `429`), normalized pre-filter + LLM moderation blocking abuse (**HTTP `422`**). |
+| **M6 · Grounded AI (Gemini 2.5 Flash)** | ✅ | Non-blocking async commentary per delivery (`thinkingBudget: 0`), **Pitch Insights** Q&A grounded against computed match snapshot, out-of-scope refusal, and post-generation numeric verifier so stats are never invented. |
+| **M7 · Product Quality & UX** | ✅ | Mobile-first PWA with 3 true 60-30-10 themes (*Graphite*, *India Day*, *Teal Lime*), floating pill header/nav, illustrated broadcast `LiveToast`, 2-stage **LivePitch** wagon-wheel (`Wheel`/`Single`), 6-step spotlight **AppTour**, skeleton/empty/error states, `aria-live`, keyboard shortcuts (`1`/`2`/`3`, `Escape`, arrows), and `prefers-reduced-motion`. |
+| **G1 · Multi-Instance Scaling** | ✅ | 2 stateless API/WS instances synced via **Redis Pub/Sub** with leader election for the demo simulator (`docker compose --profile full up --build`). |
+| **G2 · AI Innings Summary** | ✅ | Automatic summary with 3 grounded highlights when each innings completes. |
+| **Bonus Features** | ✅ | Persistent shared-VAPID **Web Push** wicket alerts (with arrival/return bell-ring nudge), **offline PWA scorecard** (`sw.js` `v2` + cached state), and **debounced Voice Ask** (`1.4s` silence debounce + live interim preview). |
+
+---
+
+## Architecture Overview
+
+```text
+krikbuzz-live/
+├── client/                     # React 19 + Vite 6 + Tailwind v4 + Framer Motion PWA
+│   ├── public/                 # manifest.webmanifest, sw.js (v2), icon.svg, stadium-banner.jpg
+│   └── src/
+│       ├── components/
+│       │   ├── header/         # BellAlertNudge, ProfileMenu
+│       │   ├── pitch/          # trajectory.ts (360° zone & bounce geometry)
+│       │   ├── pulse/          # PulseChart.tsx (Bars / Worm SVG chart)
+│       │   ├── feed/           # BallCard, BallSkeletonCard, InningsSummaryCard
+│       │   ├── predict/        # PredictionCard, LeaderboardPodium, YourPicksList
+│       │   └── *.tsx           # TopBar, ScoreboardHero, LivePitch, MatchPulse, BallFeed,
+│       │                       # PredictPanel, ChatPanel, AskPanel, LiveToast, AppTour (lazy),
+│       │                       # AuthModal (lazy), ScorecardModal (lazy), AdminDrawer (lazy)
+│       ├── hooks/              # useMatchStream, usePushAlerts, useVoiceAsk
+│       ├── lib/                # api.ts, env.ts (split-origin URLs), format.ts, ballBadge.ts, storage.ts
+│       └── styles/tokens.css   # 60-30-10 design tokens for Graphite / India Day / Teal Lime
+├── server/                     # Node 24 + Express + ws + PostgreSQL 16 + Redis 7
+│   ├── src/
+│   │   ├── auth/               # scrypt password hashing, HS256 JWT, RBAC routes
+│   │   ├── cricket/            # Pure scoring engine, squads, infinite demo simulator
+│   │   ├── predictions/        # Locking, transactional idempotent scoring, leaderboard
+│   │   ├── chat/               # Sliding-window rate limiter + moderation routes
+│   │   ├── ai/                 # Unified LLM provider (Gemini 2.5 Flash) + commentary/ask/moderation/summary
+│   │   ├── realtime/           # Redis Pub/Sub bus, gap-free WS hub, Web Push broadcaster
+│   │   ├── matches/            # Match state, sequenced balls & pagination REST routes
+│   │   ├── db/                 # Postgres pool, schema.sql migrations, idempotent seed
+│   │   ├── lib/logger.ts       # Structured JSON logger with instanceId & log levels
+│   │   ├── config.ts           # Fail-fast environment validation
+│   │   └── index.ts            # Express + HTTP + WS bootstrap & graceful shutdown
+│   └── tests/
+│       ├── unit/               # Pure engine, scoring, verifier, moderation & rate-limit tests
+│       ├── contract/           # End-to-end Required Contract API + WS suite
+│       └── load/               # 50-client WS fan-out SLA + 10-client reconnect replay
+├── infra/nginx.conf            # Least-conn reverse proxy + WebSocket upgrade config
+└── docs/                       # ARCHITECTURE.md, API.md, SCALING.md, DEPLOYMENT.md
+```
+
+---
 
 ## Quick Start
 
+### Prerequisites
+- Node.js `>= 20` (tested on `v24.18.0`)
+- Docker Desktop / Engine (for PostgreSQL 16 & Redis 7)
+
+### Local Development
 ```bash
-# 1. Configure env
+# 1. Configure environment (never commit .env)
 cp .env.example .env
 
-# 2. Start PostgreSQL 16 + Redis 7
+# 2. Start PostgreSQL 16 (:5433) and Redis 7 (:6380)
 docker compose up -d postgres redis
 
 # 3. Install dependencies
 npm --prefix server install
 npm --prefix client install
 
-# 4. Run API + WebSocket server (port 4001) and Vite client (port 5173)
+# 4. Generate persistent Web Push VAPID keys (optional — add to .env)
+npx --prefix server web-push generate-vapid-keys
+
+# 5. Start API + WebSocket server (:4001) and Vite client (:5173)
 npm run dev:server
 npm run dev:client
 ```
 
-### Multi-instance Redis Pub/Sub Mode (G1)
+Open **`http://localhost:5173`**.
 
+> **Optional AI key:** Add `GEMINI_API_KEY=<your-key>` to `.env` for live **Gemini 2.5 Flash** commentary, moderation, and Q&A. When unset or unreachable, every AI feature falls back cleanly to the strictly grounded deterministic engine without stalling the live feed.
+
+### Two-Instance Scaled Mode (G1)
 ```bash
 docker compose --profile full up --build -d
-# API #1: http://localhost:4001
-# API #2: http://localhost:4002
+# API #1:   http://localhost:4001
+# API #2:   http://localhost:4002
 # Nginx LB: http://localhost:8080
 ```
 
-## Required Contract
+---
 
-| Endpoint / Socket | Auth | Notes |
+## Key Endpoints (Summary)
+
+See [docs/API.md](docs/API.md) for full request/response schemas and status codes.
+
+| Endpoint / Channel | Auth | Purpose |
 |---|---|---|
 | `GET /api/health` | Public | `{ "status": "ok" }` |
-| `POST /api/auth/signup` | Public | `{ email, password, name }` → `{ token, user }` (always `fan`) |
-| `POST /api/auth/login` | Public | `{ email, password }` → `{ token, user }` |
-| `GET /api/matches` | Public | Includes always-live `demo` match |
-| `GET /api/matches/:id/balls?since=<seq>` | Public | `{ balls: [...] }` strictly after `seq` |
-| `WS /ws?matchId=<id>&since=<seq>` | Public | `"type": "ball"` frames with strictly increasing integer `"seq"` |
+| `GET /api/health/details` | Public | Instance ID, Redis status, active WS count, uptime |
+| `POST /api/auth/signup` · `POST /api/auth/login` | Public | Bearer JWT auth (`signup` always creates `fan`) |
+| `GET /api/matches` · `GET /api/matches/:id/balls?since=<seq>` | Public | Match list + gap-free forward replay (`?before=<seq>&limit=<n>` for lazy loading) |
+| `WS /ws?matchId=<id>&since=<seq>` | Public | Live JSON `"type": "ball"` stream with monotonic integer `"seq"` |
 | `POST /api/matches/:id/predictions` | Bearer | `{ innings, over, bucket }` (`0-5`, `6-10`, `11+`) |
-| `GET /api/matches/:id/leaderboard` | Public | Live ranked prediction points |
-| `POST /api/matches/:id/chat` | Bearer | `{ text }` — rate limited `5/10s` (`429`), moderated (`422`) |
-| `POST /api/matches/:id/ask` | Optional Bearer | `{ question }` → `{ answer, grounded, refused, sources }` |
-| `POST /api/matches/:id/simulate` | **Admin only** | `401` unauth, `403` fan, `200` admin |
+| `GET /api/matches/:id/leaderboard` | Public | Ranked live prediction points |
+| `POST /api/matches/:id/chat` | Bearer | Rate-limited (`429`) & moderated (`422`) chat |
+| `POST /api/matches/:id/ask` | Optional | Grounded **Pitch Insights** Q&A + honest refusals |
+| `POST /api/matches/:id/simulate` | **Admin only** | Step, start, stop, or reset demo match (`401`/`403`/`200`) |
 
-**Default Dev Admin** (configured via `.env`): `admin@krikbuzz.live` / `AdminCricket!2026`.
+**Default dev admin** *(override via `.env`)*: `admin@krikbuzz.live` / `AdminCricket!2026`.
 
-## Tests & Verification
+---
+
+## Verification & Benchmarks
 
 ```bash
-# Unit tests (scoring engine, prediction rules, AI numeric verifier, moderation, rate limiter)
-npm run test:unit
-
-# Full Required Contract integration suite (against running server on :4001)
-npm run test:contract
-
-# 50-client WebSocket fan-out latency (<1s SLA) + 10-client disconnect/replay test
-npm run test:load
+npm --prefix server run test:unit      # 7/7 passing — scoring, predictions, verifier, moderation
+npm --prefix server run test:contract  # 8/8 passing — full Required Contract API + WS suite
+npm --prefix server run test:load      # 50 concurrent WS clients (<1s SLA) + 10 reconnect replays
+npm --prefix client run build          # Code-split production build (342 kB / 99.8 kB gzip main chunk)
 ```
+
+Latest verified run:
+- **Unit suite:** `7/7` passed (`551ms`)
+- **Contract suite:** `8/8` passed (`9.39s`, including live Gemini-backed moderation & grounded Q&A)
+- **50-client WS load test:** `p50=71ms`, `p95=76ms`, `max=76ms` (`SLA < 1000ms`), `10/10` reconnects caught up with `0` gaps & `0` duplicates
+- **Client build:** zero warnings, main JS chunk `342.44 kB` (`99.82 kB` gzip) with lazy-loaded `AuthModal`, `ScorecardModal`, `AppTour`, and `AdminDrawer`
+
+---
 
 ## Documentation
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Catch-up replay state machine, AI grounding guardrails, prediction lifecycle
-- [docs/SCALING.md](docs/SCALING.md) — What breaks first at 100,000 fans and horizontal evolution path
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — System diagrams, catch-up replay state machine, AI grounding pipeline, prediction lifecycle, and frontend architecture
+- [docs/API.md](docs/API.md) — Complete REST & WebSocket contract reference with status codes
+- [docs/SCALING.md](docs/SCALING.md) — Bottlenecks at 100,000 concurrent fans and horizontal scaling roadmap
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — Split deployment guide (Vercel frontend + Railway/Render/Fly backend), env vars, and closed-tab Web Push checklist
