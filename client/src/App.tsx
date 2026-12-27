@@ -1,4 +1,4 @@
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { MotionConfig, motion } from 'framer-motion';
 import {
   MessageSquare,
   Radio,
@@ -8,20 +8,32 @@ import {
   Target,
   WifiOff,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { AdminDrawer } from './components/AdminDrawer';
-import { AppTour, TOUR_STORAGE_KEY } from './components/AppTour';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { AskPanel } from './components/AskPanel';
-import { AuthModal } from './components/AuthModal';
 import { BallFeed } from './components/BallFeed';
 import { ChatPanel } from './components/ChatPanel';
 import { LiveToast } from './components/LiveToast';
 import { MatchPulse } from './components/MatchPulse';
 import { PredictPanel } from './components/PredictPanel';
-import { ScorecardModal } from './components/ScorecardModal';
 import { ScoreboardHero } from './components/ScoreboardHero';
 import { SplashScreen } from './components/SplashScreen';
 import { TopBar } from './components/TopBar';
+
+// Lazy-loaded overlays & role-gated panels to keep initial mobile bundle lean
+const AdminDrawer = lazy(() =>
+  import('./components/AdminDrawer').then((m) => ({ default: m.AdminDrawer })),
+);
+const AppTour = lazy(() =>
+  import('./components/AppTour').then((m) => ({ default: m.AppTour })),
+);
+const AuthModal = lazy(() =>
+  import('./components/AuthModal').then((m) => ({ default: m.AuthModal })),
+);
+const ScorecardModal = lazy(() =>
+  import('./components/ScorecardModal').then((m) => ({ default: m.ScorecardModal })),
+);
+
+const TOUR_STORAGE_KEY = 'krikbuzz_tour_done_v1';
 import { useMatchStream } from './hooks/useMatchStream';
 import { usePushAlerts } from './hooks/usePushAlerts';
 import { api } from './lib/api';
@@ -340,7 +352,9 @@ export function App() {
               )}
               {desktopRailTab === 'ask' && <AskPanel matchId={MATCH_ID} />}
               {desktopRailTab === 'admin' && user?.role === 'admin' && (
-                <AdminDrawer matchId={MATCH_ID} />
+                <Suspense fallback={null}>
+                  <AdminDrawer matchId={MATCH_ID} />
+                </Suspense>
               )}
             </aside>
           </div>
@@ -379,7 +393,9 @@ export function App() {
             )}
             {mobileTab === 'ask' && <AskPanel matchId={MATCH_ID} />}
             {mobileTab === 'admin' && user?.role === 'admin' && (
-              <AdminDrawer matchId={MATCH_ID} />
+              <Suspense fallback={null}>
+                <AdminDrawer matchId={MATCH_ID} />
+              </Suspense>
             )}
           </div>
         </main>
@@ -427,30 +443,38 @@ export function App() {
         {/* Floating Live Broadcast Toast (Six / Wicket / Prediction / Replay) */}
         <LiveToast toast={stream.toast} onDismiss={stream.dismissToast} />
 
-        <AuthModal
-          open={authOpen}
-          onClose={() => setAuthOpen(false)}
-          onSuccess={handleAuthSuccess}
-        />
+        <Suspense fallback={null}>
+          {authOpen && (
+            <AuthModal
+              open={authOpen}
+              onClose={() => setAuthOpen(false)}
+              onSuccess={handleAuthSuccess}
+            />
+          )}
 
-        <ScorecardModal
-          open={scorecardOpen}
-          snapshot={stream.snapshot}
-          onClose={() => setScorecardOpen(false)}
-        />
+          {scorecardOpen && (
+            <ScorecardModal
+              open={scorecardOpen}
+              snapshot={stream.snapshot}
+              onClose={() => setScorecardOpen(false)}
+            />
+          )}
+
+          {tourOpen && (
+            <AppTour
+              open={tourOpen}
+              stepIndex={tourStep}
+              onStepChange={setTourStep}
+              onTabPreview={handleTourTabPreview}
+              onClose={closeTour}
+            />
+          )}
+        </Suspense>
 
         <SplashScreen
           visible={showSplash}
           ready={!stream.loading}
           onDismiss={() => setShowSplash(false)}
-        />
-
-        <AppTour
-          open={tourOpen}
-          stepIndex={tourStep}
-          onStepChange={setTourStep}
-          onTabPreview={handleTourTabPreview}
-          onClose={closeTour}
         />
       </div>
     </MotionConfig>
