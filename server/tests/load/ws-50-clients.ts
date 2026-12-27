@@ -44,113 +44,134 @@ async function main() {
   // Pause auto simulator so latency test measures exact triggered balls
   await postJson('/api/matches/demo/simulate', { action: 'stop' }, token);
 
-  console.log(`[load] Opening ${CLIENT_COUNT} concurrent WebSocket clients...`);
   const clients: WebSocket[] = [];
-  const arrivalByClient = new Map<number, number[]>();
+  try {
+    console.log(`[load] Opening ${CLIENT_COUNT} concurrent WebSocket clients...`);
+    const arrivalMapByClient = new Map<number, Map<number, number>>();
 
-  await Promise.all(
-    Array.from({ length: CLIENT_COUNT }, (_, idx) => {
-      arrivalByClient.set(idx, []);
-      return new Promise<void>((resolve, reject) => {
-        const ws = new WebSocket(`${WS_BASE}/ws?matchId=demo`);
-        clients.push(ws);
-        ws.on('open', () => resolve());
-        ws.on('error', reject);
-      });
-    }),
-  );
-
-  let targetSeq = 0;
-  let t0 = 0;
-  const latencies: number[] = [];
-
-  const allReceived = new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(
-      () => reject(new Error(`Only ${latencies.length}/${CLIENT_COUNT} clients received target ball`)),
-      5000,
+    await Promise.all(
+      Array.from({ length: CLIENT_COUNT }, (_, idx) => {
+        arrivalMapByClient.set(idx, new Map());
+        return new Promise<void>((resolve, reject) => {
+          const ws = new WebSocket(`${WS_BASE}/ws?matchId=demo`);
+          clients.push(ws);
+          ws.on('open', () => resolve());
+          ws.on('error', reject);
+        });
+      }),
     );
 
+    let targetSeq = 0;
+    let t0 = 0;
+    let checkDone: () => void = () => undefined;
+
+    const allReceived = new Promise<number[]>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        const count = targetSeq
+          ? Array.from(arrivalMapByClient.values()).filter((m) => m.has(targetSeq)).length
+          : 0;
+        reject(new Error(`Only ${count}/${CLIENT_COUNT} clients received target ball`));
+      }, 5000);
+
+      checkDone = () => {
+        if (!targetSeq) return;
+        const hits: number[] = [];
+        for (const m of arrivalMapByClient.values()) {
+          const ms = m.get(targetSeq);
+          if (ms !== undefined) hits.push(ms);
+        }
+        if (hits.length === CLIENT_COUNT) {
+          clearTimeout(timer);
+          resolve(hits);
+        }
+      };
+    });
+
+    // Record arrival unconditionally (WS fan-out can beat the HTTP response!)
     clients.forEach((ws, idx) => {
       ws.on('message', (raw) => {
         const msg = JSON.parse(raw.toString()) as { type: string; seq?: number };
-        if (msg.type === 'ball' && typeof msg.seq === 'number') {
-          arrivalByClient.get(idx)!.push(msg.seq);
-          if (targetSeq && msg.seq === targetSeq) {
-            latencies.push(Date.now() - t0);
-            if (latencies.length === CLIENT_COUNT) {
-              clearTimeout(timer);
-              resolve();
-            }
+        if (msg.type === 'ball' && typeof msg.seq === 'number' && t0 > 0) {
+          const map = arrivalMapByClient.get(idx)!;
+          if (!map.has(msg.seq)) {
+            map.set(msg.seq, Date.now() - t0);
           }
+          checkDone();
         }
       });
     });
-  });
 
-  t0 = Date.now();
-  const simRes = await postJson('/api/matches/demo/simulate', { action: 'step', outcome: '4' }, token);
-  targetSeq = Number((simRes.ball as { seq: number }).seq);
+    t0 = Date.now();
+    const simRes = await postJson('/api/matches/demo/simulate', { action: 'step', outcome: '4' }, token);
+    targetSeq = Number((simRes.ball as { seq: number }).seq);
+    checkDone();
 
-  await allReceived;
+    const latencies = await allReceived;
 
-  const p50 = percentile(latencies, 50);
-  const p95 = percentile(latencies, 95);
-  const max = Math.max(...latencies);
-  console.log(
-    `[load] PASS 50-client fan-out for seq #${targetSeq}: p50=${p50}ms p95=${p95}ms max=${max}ms (SLA < 1000ms)`,
-  );
-  if (max >= 1000) {
-    throw new Error(`Fan-out SLA violated! max latency ${max}ms >= 1000ms`);
-  }
+    const p50 = percentile(latencies, 50);
+    const p95 = percentile(latencies, 95);
+    const max = Math.max(...latencies);
+    console.log(
+      `[load] PASS 50-client fan-out for seq #${targetSeq}: p50=${p50}ms p95=${p95}ms max=${max}ms (SLA < 1000ms)`,
+    );
+    if (max >= 1000) {
+      throw new Error(`Fan-out SLA violated! max latency ${max}ms >= 1000ms`);
+    }
 
-  // Test reconnect catch-up for 10 disconnected clients
-  const dropped = clients.slice(0, 10);
-  dropped.forEach((ws) => ws.close());
-  await new Promise((r) => setTimeout(r, 150));
+    // Test reconnect catch-up for 10 disconnected clients
+    const dropped = clients.slice(0, 10);
+    dropped.forEach((ws) => ws.close());
+    await new Promise((r) => setTimeout(r, 150));
 
-  const missedSeqs: number[] = [];
-  for (let i = 0; i < 4; i++) {
-    const r = await postJson('/api/matches/demo/simulate', { action: 'step', outcome: '1' }, token);
-    missedSeqs.push(Number((r.ball as { seq: number }).seq));
-  }
+    const missedSeqs: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      const r = await postJson('/api/matches/demo/simulate', { action: 'step', outcome: '1' }, token);
+      missedSeqs.push(Number((r.ball as { seq: number }).seq));
+    }
 
-  console.log(`[load] Reconnecting 10 clients with since=${targetSeq} expecting ${missedSeqs.join(', ')}...`);
-  await Promise.all(
-    Array.from({ length: 10 }, (_, idx) => {
-      return new Promise<void>((resolve, reject) => {
-        const ws = new WebSocket(`${WS_BASE}/ws?matchId=demo&since=${targetSeq}`);
-        const got: number[] = [];
-        const timer = setTimeout(() => {
-          ws.close();
-          reject(new Error(`Reconnect client ${idx} missed balls: got ${got.join(',')}`));
-        }, 5000);
+    console.log(`[load] Reconnecting 10 clients with since=${targetSeq} expecting ${missedSeqs.join(', ')}...`);
+    await Promise.all(
+      Array.from({ length: 10 }, (_, idx) => {
+        return new Promise<void>((resolve, reject) => {
+          const ws = new WebSocket(`${WS_BASE}/ws?matchId=demo&since=${targetSeq}`);
+          const got: number[] = [];
+          const timer = setTimeout(() => {
+            ws.close();
+            reject(new Error(`Reconnect client ${idx} missed balls: got ${got.join(',')}`));
+          }, 5000);
 
-        ws.on('message', (raw) => {
-          const msg = JSON.parse(raw.toString()) as { type: string; seq?: number };
-          if (msg.type === 'ball' && typeof msg.seq === 'number') {
-            got.push(msg.seq);
-            if (got.length === missedSeqs.length) {
-              clearTimeout(timer);
-              ws.close();
-              const exact = got.every((v, i) => v === missedSeqs[i]);
-              if (!exact) {
-                reject(new Error(`Order/dup mismatch on client ${idx}: got ${got.join(',')}, expected ${missedSeqs.join(',')}`));
-              } else {
-                resolve();
+          ws.on('message', (raw) => {
+            const msg = JSON.parse(raw.toString()) as { type: string; seq?: number };
+            if (msg.type === 'ball' && typeof msg.seq === 'number') {
+              got.push(msg.seq);
+              if (got.length === missedSeqs.length) {
+                clearTimeout(timer);
+                ws.close();
+                const exact = got.every((v, i) => v === missedSeqs[i]);
+                if (!exact) {
+                  reject(new Error(`Order/dup mismatch on client ${idx}: got ${got.join(',')}, expected ${missedSeqs.join(',')}`));
+                } else {
+                  resolve();
+                }
               }
             }
-          }
+          });
+          ws.on('error', reject);
         });
-        ws.on('error', reject);
-      });
-    }),
-  );
+      }),
+    );
 
-  console.log('[load] PASS all 10 reconnecting clients caught up with 0 gaps and 0 duplicates!');
-
-  // Clean up sockets & resume simulator
-  clients.slice(10).forEach((ws) => ws.close());
-  await postJson('/api/matches/demo/simulate', { action: 'start' }, token);
+    console.log('[load] PASS all 10 reconnecting clients caught up with 0 gaps and 0 duplicates!');
+  } finally {
+    clients.forEach((ws) => {
+      try {
+        ws.close();
+      } catch {
+        // ignore already closed
+      }
+    });
+    await postJson('/api/matches/demo/simulate', { action: 'start' }, token).catch(() => undefined);
+  }
 }
 
 main().catch((err) => {
