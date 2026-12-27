@@ -2,6 +2,7 @@ import { Send, ShieldAlert } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError, api } from '../lib/api';
 import { formatTimeShort } from '../lib/ballBadge';
+import { initialsOf } from '../lib/format';
 import type { ChatMessage, User } from '../types';
 import { ChatCricketWallpaper, ChatStandIllustration } from './CricketArt';
 
@@ -20,17 +21,6 @@ function avatarColor(name: string): string {
   let h = 0;
   for (let i = 0; i < name.length; i += 1) h = (h * 31 + name.charCodeAt(i)) % 997;
   return AVATAR_COLORS[h % AVATAR_COLORS.length];
-}
-
-function initialsOf(name: string): string {
-  return (
-    name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((p) => p[0]?.toUpperCase() ?? '')
-      .join('') || 'F'
-  );
 }
 
 /**
